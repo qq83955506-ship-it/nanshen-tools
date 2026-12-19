@@ -20,6 +20,7 @@ GuYiApp.ui = {
     },
     switchMode(mode) {
         if (![ "js", "html", "webclip", "html2js" ].includes(mode)) return;
+        GuYiApp.ui.exitMobileHome();
         GuYiApp.state.activePage = "editor";
         GuYiApp.state.activeUtilityTool = "";
         const mainWorkspace = document.getElementById("mainWorkspace");
@@ -168,6 +169,7 @@ GuYiApp.ui = {
         }
     },
     switchQQChat() {
+        GuYiApp.ui.exitMobileHome();
         GuYiApp.ui.haptics();
         GuYiApp.state.activePage = "qqchat";
         GuYiApp.state.activeUtilityTool = "";
@@ -191,6 +193,7 @@ GuYiApp.ui = {
     },
     switchUtilityTool(tool) {
         if (![ "whois", "icp", "idn", "qr", "watermark" ].includes(tool)) return;
+        GuYiApp.ui.exitMobileHome();
         GuYiApp.ui.haptics();
         GuYiApp.state.activePage = "utility";
         GuYiApp.state.activeUtilityTool = tool;
@@ -227,11 +230,149 @@ GuYiApp.ui = {
         GuYiApp.ui.closeSheet();
     },
     returnToEditor() {
+        if (GuYiApp.ui.isMobileView()) {
+            GuYiApp.ui.showMobileHome();
+            return;
+        }
         GuYiApp.ui.switchMode(GuYiApp.state.mode || "js");
     },
     switchModeSheet(mode) {
         GuYiApp.ui.switchMode(mode);
         GuYiApp.ui.closeSheet();
+    },
+    isMobileView() {
+        return window.matchMedia("(max-width: 767px)").matches;
+    },
+    initMobileHome() {
+        if (document.getElementById("mobileHomePage")) return;
+        const groups = [
+            { title: "代码处理", tools: [
+                { action: "ui:switchModeSheet:js", icon: "ph-file-js", color: "#facc15", name: "JS 混淆", desc: "Lotus Pavilion JavaScript，本地混淆加密" },
+                { action: "ui:switchModeSheet:html", icon: "ph-file-html", color: "#fb923c", name: "HTML 混淆", desc: "整页加密转 JS 渲染，防扒防逆向" }
+            ] },
+            { title: "转换与打包", tools: [
+                { action: "ui:switchModeSheet:html2js", icon: "ph-file-js", color: "#4ade80", name: "HTML 转 JS", desc: "生成 HTML 壳 + app.js 的 ZIP 包" },
+                { action: "ui:switchModeSheet:webclip", icon: "ph-apple-logo", color: "#ffffff", name: "免签 WebClip", desc: "生成 iOS 桌面图标描述文件" }
+            ] },
+            { title: "实用工具", tools: [
+                { action: "ui:switchQQChatSheet", icon: "ph-chat-circle-dots", color: "#7dd3fc", name: "QQ 强制聊天搜索", desc: "输入 QQ 号直接发起聊天" },
+                { action: "ui:switchUtilityTool:whois", icon: "ph-globe-hemisphere-west", color: "#67e8f9", name: "域名 Whois 查询", desc: "注册商、到期时间、状态" },
+                { action: "ui:switchUtilityTool:icp", icon: "ph-certificate", color: "#6ee7b7", name: "ICP 备案查询", desc: "查域名备案号与主体" },
+                { action: "ui:switchUtilityTool:idn", icon: "ph-translate", color: "#c4b5fd", name: "中文域名转码", desc: "中文域名与 Punycode 互转" },
+                { action: "ui:switchUtilityTool:qr", icon: "ph-qr-code", color: "#fcd34d", name: "二维码生成", desc: "文本、链接生成二维码" },
+                { action: "ui:switchUtilityTool:watermark", icon: "ph-stamp", color: "#f9a8d4", name: "图片文字水印", desc: "批量加斜向平铺水印" }
+            ] }
+        ];
+        const groupHtml = groups.map(group => `
+            <div class="mobile-home-group-title">${group.title}</div>
+            ${group.tools.map(tool => `
+            <button type="button" class="mobile-home-tool" data-action="${tool.action}">
+                <span class="mobile-home-tool-icon" style="color:${tool.color}"><i class="ph ${tool.icon}"></i></span>
+                <span class="mobile-home-tool-text">
+                    <span class="mobile-home-tool-name">${tool.name}</span>
+                    <span class="mobile-home-tool-desc">${tool.desc}</span>
+                </span>
+                <i class="ph ph-caret-right mobile-home-tool-arrow"></i>
+            </button>`).join("")}`).join("");
+        const style = document.createElement("style");
+        style.textContent = `
+            #mobileHomePage { display: none; }
+            #mobileHomeBtn { display: none; }
+            @media (max-width: 767px) {
+                #mobileHomeBtn { display: flex; }
+                body.mobile-home-open #mobileTopBar,
+                body.mobile-home-open #workspaceBody,
+                body.mobile-home-open #qqChatPage,
+                body.mobile-home-open #utilityToolsPage,
+                body.mobile-home-open #floatingNav { display: none !important; }
+                body.mobile-home-open #mobileHomePage {
+                    display: flex; flex-direction: column; position: fixed; inset: 0; z-index: 60;
+                    overflow-y: auto; -webkit-overflow-scrolling: touch;
+                    padding: calc(env(safe-area-inset-top, 0px) + 20px) 16px calc(env(safe-area-inset-bottom, 0px) + 32px);
+                }
+                .mobile-home-header { display: flex; align-items: center; gap: 12px; padding: 4px 4px 18px; }
+                .mobile-home-header img { width: 48px; height: 48px; border-radius: 14px; }
+                .mobile-home-title { font-size: 21px; font-weight: 900; color: #fff; letter-spacing: 0.5px; }
+                .mobile-home-subtitle { font-size: 12px; color: rgba(255,255,255,0.45); margin-top: 2px; }
+                .mobile-home-announce {
+                    margin-left: auto; width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+                    display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.75);
+                    background: rgba(255,255,255,0.05); border: 0.5px solid rgba(255,255,255,0.14); font-size: 17px;
+                }
+                .mobile-home-group-title {
+                    font-size: 12px; font-weight: 800; color: rgba(255,255,255,0.55);
+                    letter-spacing: 1px; margin: 18px 4px 10px;
+                }
+                .mobile-home-tool {
+                    display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
+                    padding: 14px 16px; margin-bottom: 10px; border-radius: 20px; cursor: pointer;
+                    background: rgba(255,255,255,0.04); border: 0.5px solid rgba(255,255,255,0.1);
+                    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06); transition: transform 0.15s ease, background 0.15s ease;
+                }
+                .mobile-home-tool:active { transform: scale(0.98); background: rgba(255,255,255,0.08); }
+                .mobile-home-tool-icon {
+                    width: 46px; height: 46px; border-radius: 15px; flex-shrink: 0; font-size: 24px;
+                    display: flex; align-items: center; justify-content: center;
+                    background: rgba(255,255,255,0.05); border: 0.5px solid rgba(255,255,255,0.12);
+                }
+                .mobile-home-tool-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+                .mobile-home-tool-name { font-size: 15px; font-weight: 700; color: rgba(255,255,255,0.94); }
+                .mobile-home-tool-desc { font-size: 12px; color: rgba(255,255,255,0.42); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+                .mobile-home-tool-arrow { color: rgba(255,255,255,0.3); font-size: 15px; flex-shrink: 0; }
+                .mobile-home-footer { text-align: center; font-size: 11px; color: rgba(255,255,255,0.3); padding: 22px 0 4px; }
+                .mobile-home-footer a { color: inherit; text-decoration: none; }
+            }`;
+        document.head.appendChild(style);
+        const page = document.createElement("section");
+        page.id = "mobileHomePage";
+        page.setAttribute("aria-label", "全部工具");
+        page.innerHTML = `
+            <div class="mobile-home-header">
+                <img src="logo.png" alt="楠神工具站">
+                <div>
+                    <div class="mobile-home-title">楠神工具站</div>
+                    <div class="mobile-home-subtitle">全部工具 · 本地运行 · 免登录</div>
+                </div>
+                <button type="button" class="mobile-home-announce" data-action="ui:toggleLog" title="系统公告">
+                    <i class="ph ph-megaphone"></i>
+                </button>
+            </div>
+            ${groupHtml}
+            <div class="mobile-home-footer">by <a href="https://83955506.xyz" target="_blank" rel="noopener">楠神</a> · 83955506.xyz</div>`;
+        const workspace = document.getElementById("mainWorkspace");
+        if (workspace) workspace.prepend(page); else document.body.appendChild(page);
+        const topBar = document.getElementById("mobileTopBar");
+        if (topBar) {
+            const homeBtn = document.createElement("button");
+            homeBtn.type = "button";
+            homeBtn.id = "mobileHomeBtn";
+            homeBtn.className = "editor-action-btn";
+            homeBtn.title = "全部工具";
+            homeBtn.dataset.action = "ui:showMobileHome";
+            homeBtn.style.cssText = "padding: 8px 10px; margin-right: 10px; align-items: center; justify-content: center;";
+            homeBtn.innerHTML = '<i class="ph ph-squares-four text-[15px]"></i>';
+            topBar.prepend(homeBtn);
+        }
+        const sheetBtn = document.querySelector("#floatingNav .nav-item");
+        if (sheetBtn) {
+            sheetBtn.dataset.action = "ui:showMobileHome";
+            sheetBtn.title = "全部工具";
+        }
+        const desktopQuery = window.matchMedia("(min-width: 768px)");
+        const onBreakpoint = event => { if (event.matches) GuYiApp.ui.exitMobileHome(); };
+        if (desktopQuery.addEventListener) desktopQuery.addEventListener("change", onBreakpoint);
+        else if (desktopQuery.addListener) desktopQuery.addListener(onBreakpoint);
+    },
+    showMobileHome() {
+        if (!GuYiApp.ui.isMobileView()) return;
+        GuYiApp.ui.haptics();
+        GuYiApp.ui.closeSheet();
+        document.body.classList.add("mobile-home-open");
+        const page = document.getElementById("mobileHomePage");
+        if (page) page.scrollTop = 0;
+    },
+    exitMobileHome() {
+        document.body.classList.remove("mobile-home-open");
     },
     openDrawer() {
         GuYiApp.ui.haptics();
