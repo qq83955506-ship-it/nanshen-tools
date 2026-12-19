@@ -17,7 +17,7 @@ const GuYiApp = {
     },
     init() {
         document.body.insertAdjacentHTML("afterbegin", AppUI_Template);
-        /* wallpaper video removed: gradient env only */
+        this._initVideoWallpaper();
         DOM.input = document.getElementById("sourceInput");
         DOM.webclipForm = document.getElementById("webclipForm");
         DOM.editorActions = document.getElementById("editorHeaderActions");
@@ -61,8 +61,10 @@ const GuYiApp = {
     _initVideoWallpaper() {
         const pcV = document.getElementById("video-pc");
         const mobV = document.getElementById("video-mobile");
-        const pcWallpaper = "";
-        const mobileWallpaper = "";
+        const pcWallpaper = "assets/wallpaper/DesktopWallpaper.mp4";
+        const mobileWallpaper = "assets/wallpaper/MobileWallpaper.mp4";
+        const pcPoster = "assets/wallpaper/DesktopPoster.jpg";
+        const mobilePoster = "assets/wallpaper/MobilePoster.jpg";
         const desktopQuery = window.matchMedia("(min-width: 768px)");
         const showRandomWallpaper = () => {
             const desktop = desktopQuery.matches;
@@ -75,8 +77,9 @@ const GuYiApp = {
                 inactive.load();
             }
             if (!active) return;
+            active.poster = desktop ? pcPoster : mobilePoster;
             active.src = wallpaper;
-            active.preload = "metadata";
+            active.preload = "auto";
             active.load();
             const playback = active.play();
             if (playback && playback.catch) playback.catch((() => {}));

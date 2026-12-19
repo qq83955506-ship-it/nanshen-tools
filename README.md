@@ -14,7 +14,7 @@
 ## 改造点
 - 会员登录/授权接口（./api/user.php）移除：membership.js 改为本地构建实现，无门槛
 - 云公告（cloudvariables.pages.dev）改为本地公告文案
-- 外链壁纸视频（87MB r2.dev）移除，保留渐变环境背景
+- 壁纸视频背景已搬回：原站桌面 87MB / 手机 40MB HEVC 60fps，压缩为站内 H.264 30fps（assets/wallpaper/，含 poster 首帧），桌面/手机与原站一致
 - 原站 logo/品牌/SEO 文案全部替换，自制 logo.png
 - 水印默认文案 TG：GuYi0u0 → 楠神工具站
 
