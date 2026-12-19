@@ -1,0 +1,545 @@
+(function() {
+    const TOOL_META = {
+        whois: {
+            title: "域名 Whois 查询",
+            subtitle: "查询域名注册商、注册日期、到期时间、DNS 与状态信息。",
+            icon: "ph-globe-hemisphere-west",
+            tag: "RDAP / DOMAIN"
+        },
+        icp: {
+            title: "ICP备案查询",
+            subtitle: "查询网站域名对应的备案主体、备案号和主体性质。",
+            icon: "ph-certificate",
+            tag: "MIIT DATA"
+        },
+        idn: {
+            title: "中文域名转码",
+            subtitle: "在 Unicode 中文域名与 ASCII Punycode 格式之间互相转换。",
+            icon: "ph-translate",
+            tag: "IDN / PUNYCODE"
+        },
+        qr: {
+            title: "二维码生成",
+            subtitle: "将网址、文字或其他内容转换为可下载的 PNG 二维码。",
+            icon: "ph-qr-code",
+            tag: "QR CODE"
+        },
+        watermark: {
+            title: "图片文字水印",
+            subtitle: "在图片上平铺文字水印，支持批量导出与配置导入导出。",
+            icon: "ph-stamp",
+            tag: "IMAGE WATERMARK"
+        }
+    };
+    const IANA_RDAP_BOOTSTRAP = "https://data.iana.org/rdap/dns.json";
+    const ICP_API_BASE = "https://icp.cowmc.net/query/web";
+    let rdapBootstrapPromise = null;
+    let currentTool = "";
+    function escapeHTML(value) {
+        return String(value == null ? "" : value).replace(/[&<>"']/g, (ch => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        }[ch])));
+    }
+    function normalizeDomain(value) {
+        let input = String(value || "").trim().replace(/[。．｡]/g, ".");
+        if (!input) throw new Error("请先输入域名。");
+        if (/^https?:\/\//i.test(input)) input = input.replace(/^https?:\/\//i, "");
+        if (/[\s/@?#]/.test(input)) throw new Error("请输入纯域名，不要包含路径、账号或查询参数。");
+        input = input.replace(/\.$/, "");
+        let hostname;
+        try {
+            hostname = new URL("http://" + input).hostname.toLowerCase();
+        } catch (_) {
+            throw new Error("域名格式不正确，请检查输入内容。");
+        }
+        if (!hostname || hostname.length > 253 || !hostname.includes(".")) throw new Error("请输入完整域名，例如 example.com。");
+        const labels = hostname.split(".");
+        if (labels.some((label => !label || label.length > 63 || !/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(label)))) {
+            throw new Error("域名格式不正确，请检查各级域名。");
+        }
+        return hostname;
+    }
+    async function getRdapBootstrap() {
+        if (!rdapBootstrapPromise) {
+            rdapBootstrapPromise = fetch(IANA_RDAP_BOOTSTRAP, {
+                headers: {
+                    Accept: "application/json"
+                }
+            }).then((response => {
+                if (!response.ok) throw new Error("无法读取 IANA RDAP 注册表。");
+                return response.json();
+            })).catch((error => {
+                rdapBootstrapPromise = null;
+                throw error;
+            }));
+        }
+        return rdapBootstrapPromise;
+    }
+    function findRdapBase(bootstrap, domain) {
+        const matches = [];
+        (bootstrap.services || []).forEach((service => {
+            const suffixes = service[0] || [];
+            const urls = service[1] || [];
+            suffixes.forEach((suffix => {
+                const normalizedSuffix = String(suffix).toLowerCase();
+                if (domain === normalizedSuffix || domain.endsWith("." + normalizedSuffix)) {
+                    const https = urls.find((url => /^https:\/\//i.test(url)));
+                    if (https) matches.push({
+                        suffix: normalizedSuffix,
+                        base: https
+                    });
+                }
+            }));
+        }));
+        matches.sort(((a, b) => b.suffix.length - a.suffix.length));
+        return matches.length ? matches[0].base : "";
+    }
+    function eventValue(events, actionNames) {
+        const event = (events || []).find((item => actionNames.includes(String(item.eventAction || "").toLowerCase())));
+        if (!event || !event.eventDate) return "—";
+        const date = new Date(event.eventDate);
+        return Number.isNaN(date.getTime()) ? event.eventDate : date.toLocaleString("zh-CN", {
+            hour12: false
+        });
+    }
+    function entityName(entity) {
+        const vcard = entity && entity.vcardArray && entity.vcardArray[1];
+        if (!Array.isArray(vcard)) return "";
+        const item = vcard.find((row => [ "fn", "org" ].includes(String(row[0]).toLowerCase())));
+        if (!item) return "";
+        const value = item[3];
+        return Array.isArray(value) ? value.join(" ") : String(value || "");
+    }
+    const DOMAIN_STATUS_LABELS = {
+        ok: "正常（域名状态正常）",
+        active: "正常（域名处于活动状态）",
+        inactive: "未激活（通常表示尚未配置 DNS）",
+        locked: "已锁定",
+        unlocked: "未锁定",
+        clientdeleteprohibited: "客户端禁止删除",
+        clienthold: "客户端暂停解析",
+        clientrenewprohibited: "客户端禁止续费",
+        clienttransferprohibited: "客户端禁止转移注册商",
+        clientupdateprohibited: "客户端禁止修改域名信息",
+        serverdeleteprohibited: "注册局禁止删除",
+        serverhold: "注册局暂停解析",
+        serverrenewprohibited: "注册局禁止续费",
+        servertransferprohibited: "注册局禁止转移注册商",
+        serverupdateprohibited: "注册局禁止修改域名信息",
+        pendingcreate: "等待创建",
+        pendingrenew: "等待续费",
+        pendingtransfer: "等待转移",
+        pendingupdate: "等待更新",
+        pendingdelete: "等待删除",
+        pendingrestore: "等待恢复",
+        pendingverification: "等待验证",
+        redemptionperiod: "赎回期（域名已到期，可向注册商申请赎回）",
+        addperiod: "新注册宽限期",
+        autorenewperiod: "自动续费宽限期",
+        renewperiod: "续费宽限期",
+        transferperiod: "转移宽限期",
+        associated: "已关联",
+        validated: "已验证",
+        renewprohibited: "禁止续费",
+        transferprohibited: "禁止转移注册商",
+        deleteprohibited: "禁止删除",
+        updateprohibited: "禁止修改域名信息"
+    };
+    function translateDomainStatus(status) {
+        const raw = String(status == null ? "" : status).trim();
+        if (!raw) return "";
+        const key = raw.toLowerCase().replace(/[^a-z0-9]/g, "");
+        const label = DOMAIN_STATUS_LABELS[key];
+        return label || "其他状态（可在下方原始 JSON 中查看）";
+    }
+    function whoisResultHTML(domain, data, rdapUrl) {
+        const entities = Array.isArray(data.entities) ? data.entities : [];
+        let registrar = "";
+        for (const entity of entities) {
+            if ((entity.roles || []).includes("registrar")) {
+                registrar = entityName(entity);
+                if (!registrar && Array.isArray(entity.publicIds)) {
+                    const id = entity.publicIds.find((item => /IANA Registrar ID/i.test(item.type || "")));
+                    if (id) registrar = "IANA Registrar ID: " + id.identifier;
+                }
+                if (registrar) break;
+            }
+        }
+        const nameservers = (data.nameservers || []).map((item => item.ldhName || item.unicodeName || "")).filter(Boolean);
+        const statuses = (data.status || []).map(translateDomainStatus).filter(Boolean).join("\n");
+        const rows = [ [ "查询域名", domain ], [ "注册商", registrar || "注册局未公开" ], [ "注册时间", eventValue(data.events, [ "registration", "registered" ]) ], [ "更新时间", eventValue(data.events, [ "last changed", "last update of rdap database" ]) ], [ "到期时间", eventValue(data.events, [ "expiration", "expiry" ]) ], [ "域名状态", statuses || "—" ], [ "DNS 服务器", nameservers.length ? nameservers.join("\n") : "—" ] ];
+        return `<div class="ut-result-top"><div><span class="ut-kicker">查询完成</span><h2>${escapeHTML(domain)}</h2><p>注册信息由对应域名注册局的 RDAP 服务返回。</p></div><a class="ut-text-link" href="${escapeHTML(rdapUrl)}" target="_blank" rel="noopener noreferrer">打开 RDAP 原始记录 ↗</a></div>\n            <div class="ut-result-grid">${rows.map((([label, value]) => `<div class="ut-result-item"><span>${escapeHTML(label)}</span><strong>${escapeHTML(value)}</strong></div>`)).join("")}</div>\n            <details class="ut-raw"><summary>查看原始 JSON</summary><pre id="whoisRawJson"></pre></details>`;
+    }
+    function getICPRecords(payload) {
+        let data = payload && (payload.params !== undefined ? payload.params : payload.data !== undefined ? payload.data : payload.list);
+        if (data && !Array.isArray(data) && typeof data === "object") {
+            if (Array.isArray(data.list)) data = data.list; else if (Array.isArray(data.records)) data = data.records; else if (Array.isArray(data.rows)) data = data.rows; else if (Array.isArray(data.data)) data = data.data;
+        }
+        if (Array.isArray(data)) return data.filter((item => item && typeof item === "object"));
+        if (data && typeof data === "object") return [ data ];
+        return [];
+    }
+    function firstValue(object, names) {
+        const keys = Object.keys(object || {});
+        for (const name of names) {
+            const found = keys.find((key => key.toLowerCase() === name.toLowerCase()));
+            if (found && object[found] != null && object[found] !== "") return object[found];
+        }
+        return "";
+    }
+    function renderICPRecord(record, index) {
+        const company = firstValue(record, [ "unitName", "company", "unit", "主办单位", "主办单位名称" ]);
+        const subjectType = firstValue(record, [ "natureName", "type", "subjectType", "主体性质", "性质" ]);
+        const mainNo = firstValue(record, [ "mainLicence", "mainLicense", "icp_main", "mainIcp", "主体备案号" ]);
+        const siteNo = firstValue(record, [ "serviceLicence", "serviceLicense", "icp", "备案号", "网站备案号" ]);
+        const domain = firstValue(record, [ "domain", "website", "host", "域名" ]);
+        const updateTime = firstValue(record, [ "updateRecordTime", "updateTime", "time", "审核时间", "更新时间" ]);
+        const known = [ [ "域名", domain ], [ "主办单位", company ], [ "主体性质", subjectType ], [ "主体备案号", mainNo ], [ "网站备案号", siteNo ], [ "审核/更新时间", updateTime ] ].filter((([, value]) => value !== "" && value != null));
+        const knownKeys = new Set([ "unitname", "company", "unit", "主办单位", "主办单位名称", "naturename", "type", "subjecttype", "主体性质", "性质", "mainlicence", "mainlicense", "icp_main", "mainicp", "主体备案号", "servicelicence", "servicelicense", "icp", "备案号", "网站备案号", "domain", "website", "host", "域名", "updaterecordtime", "updatetime", "time", "审核时间", "更新时间" ]);
+        const extras = Object.entries(record).filter((([key, value]) => value != null && value !== "" && !knownKeys.has(key.toLowerCase())));
+        return `<article class="ut-icp-record"><div class="ut-record-index">备案记录 ${index + 1}</div><div class="ut-result-grid">${known.map((([label, value]) => `<div class="ut-result-item"><span>${escapeHTML(label)}</span><strong>${escapeHTML(Array.isArray(value) ? value.join("、") : value)}</strong></div>`)).join("")}${extras.slice(0, 6).map((([key, value]) => `<div class="ut-result-item"><span>${escapeHTML(key)}</span><strong>${escapeHTML(typeof value === "object" ? JSON.stringify(value) : value)}</strong></div>`)).join("")}</div></article>`;
+    }
+    function decodePunycode(input) {
+        const base = 36, tMin = 1, tMax = 26, skew = 38, damp = 700, initialBias = 72, initialN = 128;
+        const output = [];
+        const basic = input.lastIndexOf("-");
+        let index = 0, n = initialN, i = 0, bias = initialBias;
+        if (basic >= 0) {
+            for (let j = 0; j < basic; j++) output.push(input.charCodeAt(j));
+            index = basic + 1;
+        }
+        function digit(code) {
+            if (code >= 48 && code <= 57) return code - 22;
+            if (code >= 65 && code <= 90) return code - 65;
+            if (code >= 97 && code <= 122) return code - 97;
+            return base;
+        }
+        function adapt(delta, points, first) {
+            delta = first ? Math.floor(delta / damp) : Math.floor(delta / 2);
+            delta += Math.floor(delta / points);
+            let k = 0;
+            const limit = Math.floor((base - tMin) * tMax / 2);
+            while (delta > limit) {
+                delta = Math.floor(delta / (base - tMin));
+                k += base;
+            }
+            return k + Math.floor((base - tMin + 1) * delta / (delta + skew));
+        }
+        while (index < input.length) {
+            const oldI = i;
+            let weight = 1;
+            for (let k = base; ;k += base) {
+                if (index >= input.length) throw new Error("Punycode 编码无效。");
+                const d = digit(input.charCodeAt(index++));
+                if (d >= base) throw new Error("Punycode 编码包含非法字符。");
+                const maxInt = Number.MAX_SAFE_INTEGER || 9007199254740991;
+                if (d > Math.floor((maxInt - i) / weight)) throw new Error("Punycode 数值溢出。");
+                i += d * weight;
+                const t = k <= bias ? tMin : k >= bias + tMax ? tMax : k - bias;
+                if (d < t) break;
+                const factor = base - t;
+                if (weight > Math.floor(maxInt / factor)) throw new Error("Punycode 数值溢出。");
+                weight *= factor;
+            }
+            const outLength = output.length + 1;
+            bias = adapt(i - oldI, outLength, oldI === 0);
+            n += Math.floor(i / outLength);
+            i %= outLength;
+            output.splice(i, 0, n);
+            i += 1;
+        }
+        return String.fromCodePoint.apply(String, output);
+    }
+    function toUnicodeDomain(asciiDomain) {
+        return asciiDomain.split(".").map((label => {
+            if (!label.toLowerCase().startsWith("xn--")) return label;
+            try {
+                return decodePunycode(label.slice(4));
+            } catch (_) {
+                return label;
+            }
+        })).join(".");
+    }
+    function domainToASCII(value) {
+        const normalized = String(value || "").trim().replace(/[。．｡]/g, ".").replace(/\.$/, "");
+        if (!normalized) throw new Error("请输入域名。");
+        if (/[\s/@?#]/.test(normalized)) throw new Error("请输入纯域名，不要包含路径或查询参数。");
+        let result;
+        try {
+            result = new URL("http://" + normalized).hostname.toLowerCase();
+        } catch (_) {
+            throw new Error("域名格式不正确，请检查输入内容。");
+        }
+        if (!result.includes(".") || result.length > 253 || result.split(".").some((label => !label || label.length > 63))) throw new Error("请输入完整且有效的域名。");
+        return result;
+    }
+    function getPage() {
+        return document.getElementById("utilityToolsPage");
+    }
+    function getResult() {
+        return document.getElementById("utilityToolResult");
+    }
+    function setResult(html) {
+        const result = getResult();
+        if (result) result.innerHTML = html;
+    }
+    function setBusy(buttonId, busy, busyText) {
+        const button = document.getElementById(buttonId);
+        if (!button) return;
+        if (busy) {
+            button.dataset.originalHTML = button.innerHTML;
+            button.disabled = true;
+            button.innerHTML = `<i class="ph ph-spinner-gap ut-spin"></i>${escapeHTML(busyText || "查询中...")}`;
+        } else {
+            button.disabled = false;
+            button.innerHTML = button.dataset.originalHTML || '<i class="ph ph-magnifying-glass"></i>开始查询';
+        }
+    }
+    function errorHTML(message) {
+        return `<div class="ut-message ut-error"><i class="ph ph-warning-circle"></i><span>${escapeHTML(message)}</span></div>`;
+    }
+    function infoHTML(message) {
+        return `<div class="ut-message"><i class="ph ph-info"></i><span>${escapeHTML(message)}</span></div>`;
+    }
+    const utility = {
+        render(tool) {
+            if (!TOOL_META[tool]) return;
+            currentTool = tool;
+            const page = getPage();
+            if (!page) return;
+            const meta = TOOL_META[tool];
+            if (tool === "watermark") {
+                if (GuYiApp.watermarkTool) GuYiApp.watermarkTool.render(page, meta);
+                else page.innerHTML = `<div class="ut-shell"><div class="ut-message ut-error"><i class="ph ph-warning-circle"></i><span>图片水印模块未加载，请刷新页面后重试。</span></div></div>`;
+                return;
+            }
+            const panels = {
+                whois: `<div class="ut-card"><label class="ut-label" for="whoisDomain">域名</label><div class="ut-input-row"><input id="whoisDomain" class="ut-input" type="text" autocomplete="url" placeholder="例如 example.com"><button id="whoisQueryBtn" class="ut-primary" type="button" data-action="utility:lookupWhois"><i class="ph ph-magnifying-glass"></i>查询 Whois</button></div><p class="ut-hint">基于 IANA RDAP 引导注册表定位权威 RDAP 服务器。部分注册局可能不提供公开 RDAP 服务。</p><div id="utilityToolResult" class="ut-results" aria-live="polite"></div></div>`,
+                icp: `<div class="ut-card"><label class="ut-label" for="icpDomain">网站域名</label><div class="ut-input-row"><input id="icpDomain" class="ut-input" type="text" autocomplete="url" placeholder="例如 baidu.com"><button id="icpQueryBtn" class="ut-primary" type="button" data-action="utility:lookupICP"><i class="ph ph-magnifying-glass"></i>查询备案</button></div><p class="ut-hint">域名会发送至第三方查询服务，按服务方规则限流。查询结果仅供参考；接口异常或无匹配记录不等于官方确认未备案。</p><div id="utilityToolResult" class="ut-results" aria-live="polite"></div><div class="ut-provider-note">第三方查询服务：<a href="https://icp.cowmc.net/" target="_blank" rel="noopener noreferrer">icp.cowmc.net ↗</a><span class="ut-provider-separator"> · </span>官方核验：<a href="https://beian.miit.gov.cn/#/Integrated/index" target="_blank" rel="noopener noreferrer">工信部 ICP 备案查询 ↗</a></div></div>`,
+                idn: `<div class="ut-card"><label class="ut-label" for="idnInput">输入中文域名或 Punycode</label><input id="idnInput" class="ut-input" type="text" placeholder="例如：你好.中国 或 xn--6qq79v.xn--fiqs8s"><div class="ut-form-actions"><button class="ut-primary" type="button" data-action="utility:convertIDN"><i class="ph ph-arrows-left-right"></i>开始转换</button><button class="ut-secondary" type="button" data-action="utility:fillIDNSample">填入示例</button></div><div class="ut-output-group"><div><label class="ut-label" for="idnASCII">ASCII / Punycode</label><div class="ut-output-row"><input id="idnASCII" class="ut-input ut-mono" type="text" readonly placeholder="转换结果会显示在这里"><button type="button" class="ut-copy" data-action="utility:copyField:idnASCII" aria-label="复制 ASCII 域名"><i class="ph ph-copy"></i></button></div></div><div><label class="ut-label" for="idnUnicode">Unicode / 中文域名</label><div class="ut-output-row"><input id="idnUnicode" class="ut-input" type="text" readonly placeholder="转换结果会显示在这里"><button type="button" class="ut-copy" data-action="utility:copyField:idnUnicode" aria-label="复制 Unicode 域名"><i class="ph ph-copy"></i></button></div></div></div><div id="utilityToolResult" class="ut-results" aria-live="polite"></div><p class="ut-hint">转码在当前浏览器本地完成，不会上传域名内容。域名注册、解析和可用性不由转码结果保证。</p></div>`,
+                qr: `<div class="ut-card"><label class="ut-label" for="qrContent">二维码内容</label><textarea id="qrContent" class="ut-input ut-textarea" rows="4" placeholder="输入网址、文字、联系方式或其他内容..."></textarea><p class="ut-hint ut-qr-content-hint">内容越长，二维码小方块通常越多；想让图案简单些，建议使用短网址或精简文字。</p><div class="ut-qr-options"><div class="ut-qr-level-field"><label class="ut-label" for="qrLevel">容错等级</label><select id="qrLevel" class="ut-input"><option value="L" selected>低（L · 约 7%）</option><option value="M">标准（M · 约 15%）</option><option value="Q">较高（Q · 约 25%）</option><option value="H">最高（H · 约 30%）</option></select><p class="ut-hint">默认低容错，点阵更简洁；需要二维码被遮挡或污损后仍能识别时，再调高等级。</p></div><div><label class="ut-label" for="qrForeground">前景色</label><input id="qrForeground" class="ut-color" type="color" value="#111827"></div><div><label class="ut-label" for="qrBackground">背景色</label><input id="qrBackground" class="ut-color" type="color" value="#ffffff"></div></div><div class="ut-form-actions"><button id="qrGenerateBtn" class="ut-primary" type="button" data-action="utility:generateQR"><i class="ph ph-qr-code"></i>生成二维码</button><button id="qrDownloadBtn" class="ut-secondary" type="button" data-action="utility:downloadQR" disabled><i class="ph ph-download-simple"></i>下载 PNG</button></div><div class="ut-qr-preview-wrap"><div id="qrPreview" class="ut-qr-preview"><span class="ut-qr-placeholder">生成后的二维码会显示在这里</span></div></div><div id="utilityToolResult" class="ut-results" aria-live="polite"></div><p class="ut-hint">二维码在浏览器本地生成，内容不会上传。下载后建议先用手机扫码测试，再正式使用。</p></div>`
+            };
+            page.innerHTML = `<div class="ut-shell"><header class="ut-heading"><div class="ut-heading-main"><div class="ut-heading-icon"><i class="ph ${meta.icon}"></i></div><div><div class="ut-kicker">${escapeHTML(meta.tag)}</div><h1>${escapeHTML(meta.title)}</h1><p>${escapeHTML(meta.subtitle)}</p></div></div><button type="button" class="ut-back" data-action="ui:returnToEditor"><i class="ph ph-arrow-left"></i>返回工作台</button></header>${panels[tool]}</div>`;
+            if (tool === "whois") this.bindEnter("whoisDomain", (() => this.lookupWhois()));
+            if (tool === "icp") this.bindEnter("icpDomain", (() => this.lookupICP()));
+            if (tool === "idn") this.bindEnter("idnInput", (() => this.convertIDN()));
+            if (tool === "qr") this.bindEnter("qrContent", (() => this.generateQR()), true);
+        },
+        bindEnter(id, callback, multiline) {
+            const field = document.getElementById(id);
+            if (!field) return;
+            field.addEventListener("keydown", (event => {
+                if (event.key === "Enter" && (!multiline || event.ctrlKey || event.metaKey)) {
+                    event.preventDefault();
+                    callback.call(this);
+                }
+            }));
+        },
+        async lookupWhois() {
+            const input = document.getElementById("whoisDomain");
+            if (!input) return;
+            let domain;
+            try {
+                domain = normalizeDomain(input.value);
+            } catch (error) {
+                setResult(errorHTML(error.message));
+                return;
+            }
+            setBusy("whoisQueryBtn", true, "正在查询...");
+            setResult(infoHTML("正在定位该域名的 RDAP 注册服务并读取注册数据..."));
+            let rdapUrl = "";
+            try {
+                const bootstrap = await getRdapBootstrap();
+                if (currentTool !== "whois") return;
+                const base = findRdapBase(bootstrap, domain);
+                if (!base) throw new Error(`IANA RDAP 注册表中没有找到 .${domain.split(".").pop()} 对应的服务。当前查询工具无法直接连接传统 WHOIS TCP 服务器；可改用公开 Whois 查询页面。`);
+                const rdapBase = base.replace(/\/+$/, "");
+                let queryDomain = domain;
+                let response = null;
+                while (queryDomain.split(".").length >= 2) {
+                    rdapUrl = rdapBase + "/domain/" + encodeURIComponent(queryDomain);
+                    response = await fetch(rdapUrl, {
+                        headers: {
+                            Accept: "application/rdap+json, application/json"
+                        }
+                    });
+                    if (response.ok || response.status !== 404 || queryDomain.split(".").length === 2) break;
+                    queryDomain = queryDomain.split(".").slice(1).join(".");
+                }
+                if (!response || !response.ok) {
+                    let message = `RDAP 服务返回 HTTP ${response ? response.status : "未知"}。`;
+                    try {
+                        const problem = await response.json();
+                        if (problem.title || problem.description) message += " " + (problem.title || problem.description);
+                    } catch (_) {}
+                    throw new Error(message);
+                }
+                const data = await response.json();
+                if (currentTool !== "whois") return;
+                const result = getResult();
+                if (result) {
+                    result.innerHTML = whoisResultHTML(queryDomain, data, rdapUrl);
+                    const raw = document.getElementById("whoisRawJson");
+                    if (raw) raw.textContent = JSON.stringify(data, null, 2);
+                }
+            } catch (error) {
+                if (currentTool !== "whois") return;
+                const fallback = `https://www.whois.com/whois/${encodeURIComponent(domain)}`;
+                setResult(`${errorHTML(error.message || "Whois 查询失败。")}<div class="ut-fallback-link"><a href="${fallback}" target="_blank" rel="noopener noreferrer">改用 Whois.com 查询 ${escapeHTML(domain)} ↗</a></div>`);
+            } finally {
+                setBusy("whoisQueryBtn", false);
+            }
+        },
+        async lookupICP() {
+            const input = document.getElementById("icpDomain");
+            if (!input) return;
+            let domain;
+            try {
+                domain = normalizeDomain(input.value);
+            } catch (error) {
+                setResult(errorHTML(error.message));
+                return;
+            }
+            setBusy("icpQueryBtn", true, "正在查询...");
+            setResult(infoHTML("正在请求第三方 ICP 查询服务，请稍候..."));
+            try {
+                const url = new URL(ICP_API_BASE);
+                url.searchParams.set("search", domain);
+                url.searchParams.set("pageNum", "1");
+                url.searchParams.set("pageSize", "10");
+                const response = await fetch(url.toString(), {
+                    headers: {
+                        Accept: "application/json"
+                    }
+                });
+                if (currentTool !== "icp") return;
+                let payload;
+                try {
+                    payload = await response.json();
+                } catch (_) {
+                    throw new Error("查询服务没有返回有效 JSON，可能暂时不可用。");
+                }
+                if (response.status === 429 || payload.code === 429) throw new Error("查询过于频繁，已触发服务方的频率限制，请稍后再试。");
+                if (!response.ok) throw new Error(`查询服务返回 HTTP ${response.status}。`);
+                if (payload.code != null && ![ 200, "200", 0, "0" ].includes(payload.code)) {
+                    throw new Error(payload.message || payload.msg || `查询服务返回错误码 ${payload.code}。`);
+                }
+                const records = getICPRecords(payload);
+                if (!records.length) {
+                    setResult(`<div class="ut-message"><i class="ph ph-info"></i><span>接口请求成功，但没有返回匹配备案记录。此结果不等于工信部官方确认“未备案”。</span></div>`);
+                    return;
+                }
+                setResult(`<div class="ut-result-top"><div><span class="ut-kicker">查询完成</span><h2>${escapeHTML(domain)}</h2><p>服务返回 ${records.length} 条记录</p></div><span class="ut-record-count">${records.length} 条</span></div>${records.map(renderICPRecord).join("")}<details class="ut-raw"><summary>查看接口原始 JSON</summary><pre id="icpRawJson"></pre></details>`);
+                const raw = document.getElementById("icpRawJson");
+                if (raw) raw.textContent = JSON.stringify(payload, null, 2);
+            } catch (error) {
+                if (currentTool !== "icp") return;
+                const provider = "https://icp.cowmc.net/";
+                setResult(`${errorHTML(error.message || "ICP备案查询失败。")}<div class="ut-fallback-link"><a href="${provider}" target="_blank" rel="noopener noreferrer">打开 ICP 查询服务 ↗</a></div>`);
+            } finally {
+                setBusy("icpQueryBtn", false);
+            }
+        },
+        convertIDN() {
+            const input = document.getElementById("idnInput");
+            if (!input) return;
+            try {
+                const ascii = domainToASCII(input.value);
+                const unicode = toUnicodeDomain(ascii);
+                document.getElementById("idnASCII").value = ascii;
+                document.getElementById("idnUnicode").value = unicode;
+                setResult(`<div class="ut-message ut-success"><i class="ph ph-check-circle"></i><span>转换完成。ASCII 格式可用于 DNS、注册商和网络协议。</span></div>`);
+            } catch (error) {
+                document.getElementById("idnASCII").value = "";
+                document.getElementById("idnUnicode").value = "";
+                setResult(errorHTML(error.message));
+            }
+        },
+        fillIDNSample() {
+            const input = document.getElementById("idnInput");
+            if (input) input.value = "你好.中国";
+            this.convertIDN();
+        },
+        generateQR() {
+            const input = document.getElementById("qrContent");
+            const preview = document.getElementById("qrPreview");
+            const download = document.getElementById("qrDownloadBtn");
+            if (!input || !preview) return;
+            const value = input.value.trim();
+            if (!value) {
+                setResult(errorHTML("请输入要生成二维码的内容。"));
+                return;
+            }
+            if (typeof window.qrcode !== "function") {
+                setResult(errorHTML("二维码组件未能加载。请检查网络后刷新页面，再尝试生成。"));
+                return;
+            }
+            try {
+                const level = document.getElementById("qrLevel").value;
+                const foreground = document.getElementById("qrForeground").value;
+                const background = document.getElementById("qrBackground").value;
+                const qr = window.qrcode(0, level);
+                qr.addData(value, "Byte");
+                qr.make();
+                const count = qr.getModuleCount();
+                const margin = 4;
+                const scale = Math.max(4, Math.floor(420 / (count + margin * 2)));
+                const side = (count + margin * 2) * scale;
+                const canvas = document.createElement("canvas");
+                canvas.width = side;
+                canvas.height = side;
+                const context = canvas.getContext("2d");
+                context.fillStyle = background;
+                context.fillRect(0, 0, side, side);
+                context.fillStyle = foreground;
+                for (let row = 0; row < count; row++) {
+                    for (let col = 0; col < count; col++) {
+                        if (qr.isDark(row, col)) context.fillRect((col + margin) * scale, (row + margin) * scale, scale, scale);
+                    }
+                }
+                preview.innerHTML = "";
+                preview.appendChild(canvas);
+                preview.classList.add("has-qr");
+                download.disabled = false;
+                setResult(`<div class="ut-message ut-success"><i class="ph ph-check-circle"></i><span>二维码已生成，尺寸 ${side} × ${side} 像素。</span></div>`);
+            } catch (error) {
+                setResult(errorHTML("生成失败：内容可能过长，或二维码组件无法处理该内容。请减少文字后重试。"));
+            }
+        },
+        downloadQR() {
+            const canvas = document.querySelector("#qrPreview canvas");
+            if (!canvas) {
+                setResult(errorHTML("请先生成二维码。"));
+                return;
+            }
+            const link = document.createElement("a");
+            link.download = "guyi-qrcode.png";
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+        },
+        async copyField(id) {
+            const field = document.getElementById(id);
+            if (!field) return;
+            const text = "value" in field ? field.value : field.textContent;
+            if (!text) {
+                setResult(infoHTML("当前没有可复制的内容。"));
+                return;
+            }
+            try {
+                if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text); else {
+                    field.focus();
+                    field.select();
+                    if (!document.execCommand("copy")) throw new Error("copy failed");
+                }
+                if (GuYiApp.utils && GuYiApp.utils.toast) GuYiApp.utils.toast("已复制到剪贴板"); else setResult(`<div class="ut-message ut-success"><i class="ph ph-check-circle"></i><span>已复制。</span></div>`);
+            } catch (_) {
+                setResult(errorHTML("复制失败，请手动选择并复制内容。"));
+            }
+        }
+    };
+    GuYiApp.utility = utility;
+})();

@@ -1,0 +1,219 @@
+
+
+:root {
+    --sys-pink: rgba(255,255,255,.82) !important;
+    --sys-blue: rgba(255,255,255,.78) !important;
+    --sys-green: rgba(255,255,255,.86) !important;
+    --sys-orange: rgba(255,255,255,.76) !important;
+    --sys-purple: rgba(255,255,255,.78) !important;
+    --sys-red: rgba(255,255,255,.76) !important;
+}
+
+
+#app .env-mesh { background: transparent !important; }
+
+
+#app [class*="text-pink-"],
+#app [class*="text-red-"],
+#app [class*="text-rose-"],
+#app [class*="text-orange-"],
+#app [class*="text-amber-"],
+#app [class*="text-yellow-"],
+#app [class*="text-green-"],
+#app [class*="text-emerald-"],
+#app [class*="text-cyan-"],
+#app [class*="text-sky-"],
+#app [class*="text-blue-"],
+#app [class*="text-violet-"],
+#app [class*="text-purple-"] {
+    color: rgba(255,255,255,.78) !important;
+    text-shadow: none !important;
+}
+
+#app [class*="bg-pink-"],
+#app [class*="bg-red-"],
+#app [class*="bg-rose-"],
+#app [class*="bg-orange-"],
+#app [class*="bg-amber-"],
+#app [class*="bg-yellow-"],
+#app [class*="bg-green-"],
+#app [class*="bg-emerald-"],
+#app [class*="bg-cyan-"],
+#app [class*="bg-sky-"],
+#app [class*="bg-blue-"],
+#app [class*="bg-violet-"],
+#app [class*="bg-purple-"],
+#app [class*="from-pink-"],
+#app [class*="from-purple-"],
+#app [class*="to-pink-"],
+#app [class*="to-purple-"] {
+    background-color: rgba(255,255,255,.065) !important;
+    background-image: none !important;
+}
+
+#app [class*="border-pink-"],
+#app [class*="border-red-"],
+#app [class*="border-rose-"],
+#app [class*="border-orange-"],
+#app [class*="border-amber-"],
+#app [class*="border-yellow-"],
+#app [class*="border-green-"],
+#app [class*="border-emerald-"],
+#app [class*="border-cyan-"],
+#app [class*="border-sky-"],
+#app [class*="border-blue-"],
+#app [class*="border-violet-"],
+#app [class*="border-purple-"] {
+    border-color: rgba(255,255,255,.17) !important;
+}
+
+
+#app .btn-primary,
+#app .ut-primary,
+#app .qq-chat-action-primary,
+#app #floatingNav .nav-run-btn,
+#app button[class*="bg-gradient"],
+#app button[class*="bg-pink-"],
+#app button[class*="bg-red-"],
+#app button[class*="bg-purple-"],
+#app button[class*="bg-orange-"] {
+    color: rgba(255,255,255,.92) !important;
+    background: rgba(255,255,255,.055) !important;
+    background-image: none !important;
+    border: 1px solid rgba(255,255,255,.2) !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+#app .btn-primary:hover,
+#app .ut-primary:hover,
+#app .qq-chat-action-primary:hover,
+#app #floatingNav .nav-run-btn:hover,
+#app button[class*="bg-gradient"]:hover {
+    color: #fff !important;
+    background: rgba(255,255,255,.11) !important;
+    border-color: rgba(255,255,255,.34) !important;
+    box-shadow: none !important;
+}
+#app button:disabled,
+#app .btn-primary:disabled,
+#app .ut-primary:disabled,
+#app .ut-secondary:disabled { opacity: .42; cursor: not-allowed; }
+
+
+#app .sidebar-nav-item::before { background: rgba(255,255,255,.78) !important; }
+#app .sidebar-nav-item.active {
+    color: rgba(255,255,255,.96) !important;
+    background: rgba(255,255,255,.075) !important;
+    border-color: rgba(255,255,255,.16) !important;
+    box-shadow: inset 0 1px rgba(255,255,255,.055) !important;
+}
+#app .sidebar-nav-item.active i,
+#app .sidebar-nav-item .nav-icon { color: rgba(255,255,255,.84) !important; filter: none !important; }
+#app .tab-active {
+    color: #fff !important;
+    background: rgba(255,255,255,.075) !important;
+    border: 1px solid rgba(255,255,255,.2) !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+#app .bottom-sheet {
+    background: rgba(12,12,16,.82) !important;
+    border-color: rgba(255,255,255,.16) !important;
+}
+#app .bottom-sheet .tool-item.active .tool-icon {
+    color: rgba(255,255,255,.96) !important;
+    background: rgba(255,255,255,.09) !important;
+    border-color: rgba(255,255,255,.32) !important;
+    box-shadow: inset 0 1px rgba(255,255,255,.12) !important;
+}
+#app .bottom-sheet .tool-item.active .tool-name { color: #fff !important; text-shadow: none !important; }
+
+
+#app .sidebar-nav-item i,
+#app .sidebar-action-btn i,
+#app .bottom-sheet .tool-icon,
+#app .bottom-sheet .tool-icon i,
+#app .ut-heading-icon,
+#app .ut-heading-icon i,
+#app .ut-message i,
+#app .qq-chat-back i,
+#app #floatingNav .nav-run-btn i,
+#app #toastIcon,
+#app i[class*="text-pink-"],
+#app i[class*="text-red-"],
+#app i[class*="text-orange-"],
+#app i[class*="text-yellow-"],
+#app i[class*="text-green-"],
+#app i[class*="text-sky-"],
+#app i[class*="text-cyan-"],
+#app i[class*="text-violet-"],
+#app i[class*="text-amber-"],
+#app i[class*="text-purple-"] {
+    color: rgba(255,255,255,.84) !important;
+    filter: none !important;
+    text-shadow: none !important;
+}
+#app .ut-heading-icon {
+    background: rgba(255,255,255,.035) !important;
+    border-color: rgba(255,255,255,.15) !important;
+    box-shadow: none !important;
+}
+#app .tool-icon { background-color: rgba(255,255,255,.025) !important; border-color: rgba(255,255,255,.15) !important; }
+
+
+#app .input-area:focus-within,
+#app .field:focus,
+#app .ut-input:focus,
+#app .qq-chat-input:focus,
+#app .sidebar-search input:focus,
+#app .bottom-sheet .sheet-search input:focus {
+    border-color: rgba(255,255,255,.35) !important;
+    box-shadow: 0 0 0 2px rgba(255,255,255,.045) !important;
+}
+#app input[type="checkbox"],
+#app input[type="radio"],
+#app input[type="range"] { accent-color: rgba(255,255,255,.85) !important; }
+#app input[type="checkbox"]:checked { background-color: rgba(255,255,255,.3) !important; border-color: rgba(255,255,255,.52) !important; }
+#app .qq-chat-action:focus-visible,
+#app .qq-chat-back:focus-visible,
+#app button:focus-visible,
+#app a:focus-visible { outline-color: rgba(255,255,255,.55) !important; }
+
+
+#app .ut-primary { border-color: rgba(255,255,255,.2) !important; }
+#app .ut-secondary,
+#app .ut-copy,
+#app .ut-back,
+#app .qq-chat-action { background: rgba(255,255,255,.04) !important; border-color: rgba(255,255,255,.16) !important; color: rgba(255,255,255,.82) !important; }
+#app .ut-secondary:hover,
+#app .ut-copy:hover,
+#app .ut-back:hover,
+#app .qq-chat-action:hover { background: rgba(255,255,255,.09) !important; border-color: rgba(255,255,255,.3) !important; color: #fff !important; }
+#app .ut-message.ut-error,
+#app .ut-message.ut-success { background: rgba(255,255,255,.035) !important; border-color: rgba(255,255,255,.15) !important; color: rgba(255,255,255,.78) !important; }
+#app .ut-text-link,
+#app .ut-provider-note a,
+#app .ut-fallback-link a { color: rgba(255,255,255,.82) !important; }
+#app .ut-record-count { color: rgba(255,255,255,.82) !important; background: rgba(255,255,255,.045) !important; border-color: rgba(255,255,255,.16) !important; }
+#app .qq-chat-feedback.is-error { color: rgba(255,255,255,.72) !important; }
+
+
+#app .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255,255,255,.2) !important; }
+#app .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.34) !important; }
+#app select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important; }
+#app ::selection, body ::selection { color: #111 !important; background: rgba(255,255,255,.82) !important; }
+
+
+#app .sidebar-action-btn.announce,
+#app .sidebar-action-btn.announce:hover,
+#app .editor-action-btn.danger,
+#app .editor-action-btn.danger:hover {
+    color: rgba(255,255,255,.82) !important;
+    background: rgba(255,255,255,.045) !important;
+    border-color: rgba(255,255,255,.16) !important;
+    box-shadow: none !important;
+}
+#app .sidebar-logo::after { background: linear-gradient(135deg, rgba(255,255,255,.035), transparent 60%) !important; }
+#app .ut-message.ut-error i,
+#app .ut-message.ut-success i { color: rgba(255,255,255,.76) !important; }
+#app .ut-heading-icon i { color: rgba(255,255,255,.88) !important; }
