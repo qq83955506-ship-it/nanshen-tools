@@ -77,6 +77,7 @@ const GuYiApp = {
                 inactive.load();
             }
             if (!active) return;
+            active.muted = true;
             active.poster = desktop ? pcPoster : mobilePoster;
             active.src = wallpaper;
             active.preload = "auto";
