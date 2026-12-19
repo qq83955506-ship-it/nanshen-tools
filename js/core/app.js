@@ -54,6 +54,8 @@ const GuYiApp = {
         this._initWorker();
         this._initEvents();
         this.ui.switchMode("js");
+        this.ui.initMobileHome();
+        if (this.ui.isMobileView()) this.ui.showMobileHome();
         if (this.membership) this.membership.init();
     },
     _initVideoWallpaper() {
