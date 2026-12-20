@@ -192,7 +192,7 @@ GuYiApp.ui = {
         });
     },
     switchUtilityTool(tool) {
-        if (![ "whois", "icp", "idn", "qr", "watermark" ].includes(tool)) return;
+        if (![ "whois", "icp", "idn", "qr", "watermark", "base64", "json", "imgzip", "emoji", "codeobf", "jsbeautify" ].includes(tool)) return;
         GuYiApp.ui.exitMobileHome();
         GuYiApp.ui.haptics();
         GuYiApp.state.activePage = "utility";
@@ -214,7 +214,7 @@ GuYiApp.ui = {
             icp: "ICP",
             idn: "IDN",
             qr: "QR",
-            watermark: "Watermark"
+            watermark: "Watermark", base64: "Base64", json: "Json", imgzip: "Imgzip", emoji: "Emoji", codeobf: "Codeobf", jsbeautify: "Jsbeautify"
         }[tool];
         this.setActiveNavigation("sidebar" + suffix, "sheet" + suffix);
         if (utilityPage) utilityPage.scrollTop = 0;
@@ -260,6 +260,12 @@ GuYiApp.ui = {
                 { action: "ui:switchUtilityTool:icp", icon: "ph-certificate", color: "#6ee7b7", name: "ICP 备案查询", desc: "查域名备案号与主体" },
                 { action: "ui:switchUtilityTool:idn", icon: "ph-translate", color: "#c4b5fd", name: "中文域名转码", desc: "中文域名与 Punycode 互转" },
                 { action: "ui:switchUtilityTool:qr", icon: "ph-qr-code", color: "#fcd34d", name: "二维码生成", desc: "文本、链接生成二维码" },
+                { action: "ui:switchUtilityTool:base64", icon: "ph-code", color: "#93c5fd", name: "Base64 编解码", desc: "文本 Base64 互转" },
+                { action: "ui:switchUtilityTool:json", icon: "ph-brackets-curly", color: "#fda4af", name: "JSON 工具", desc: "格式化校验压缩" },
+                { action: "ui:switchUtilityTool:imgzip", icon: "ph-image", color: "#86efac", name: "图片压缩转换", desc: "压缩转 JPG/PNG/WebP" },
+                { action: "ui:switchUtilityTool:emoji", icon: "ph-smiley", color: "#fde68a", name: "Emoji 大全", desc: "点击复制表情" },
+                { action: "ui:switchUtilityTool:codeobf", icon: "ph-file-code", color: "#c4b5fd", name: "Python/Shell/PHP 混淆", desc: "代码封装混淆" },
+                { action: "ui:switchUtilityTool:jsbeautify", icon: "ph-magic-wand", color: "#67e8f9", name: "JS 美化反混淆", desc: "压缩代码展开" },
                 { action: "ui:switchUtilityTool:watermark", icon: "ph-stamp", color: "#f9a8d4", name: "图片文字水印", desc: "批量加斜向平铺水印" }
             ] }
         ];
