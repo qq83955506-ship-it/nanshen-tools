@@ -1,0 +1,283 @@
+/* ============================================================
+   楠神工具站 · 动效层 (motion.css)
+   灵感来源（原生 CSS/JS 复刻，不引入 React / 任何海外 CDN）：
+   - Aceternity UI  : Spotlight 卡片光晕、Border Beam 流光边框、Aurora 背景
+   - React Bits     : Shiny / Gradient 流光文字、Blur-Fade 入场
+   - Motion Primitives : 微交互（上浮/按压回弹）、stagger 交错入场
+   - Cult UI / Animate UI : 卡片描边随光标亮起、图标微动效
+   约束：只动 transform / opacity / filter；壁纸视频层不动；
+   尊重 prefers-reduced-motion；触屏不依赖 hover。
+   本文件在 minimal.css 之后加载，只叠加动效，不改功能与布局结构。
+   ============================================================ */
+
+:root {
+    --fx-pink: rgba(255, 92, 138, 0.9);
+    --fx-violet: rgba(167, 139, 250, 0.9);
+    --fx-cyan: rgba(103, 232, 249, 0.9);
+    --fx-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --fx-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@property --fx-angle {
+    syntax: "<angle>";
+    initial-value: 0deg;
+    inherits: false;
+}
+
+/* ---------- 1. Aurora 光晕层（Aceternity Aurora Background） ----------
+   叠在壁纸视频之上、内容之下：两团极淡的彩色光晕缓慢漂移，
+   透明度压得很低，不遮壁纸、不吃文字对比度。 */
+body .env .env-mesh { background: transparent !important; overflow: hidden; }
+body .env .env-mesh::before,
+body .env .env-mesh::after {
+    content: "";
+    position: absolute;
+    width: 62vmax;
+    height: 62vmax;
+    border-radius: 50%;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    will-change: transform, opacity;
+}
+body .env .env-mesh::before {
+    top: -28vmax;
+    left: -18vmax;
+    background: radial-gradient(closest-side, rgba(255, 92, 138, 0.16), rgba(167, 139, 250, 0.07) 55%, transparent 72%);
+    animation: fx-aurora-a 26s ease-in-out infinite alternate;
+}
+body .env .env-mesh::after {
+    right: -22vmax;
+    bottom: -30vmax;
+    background: radial-gradient(closest-side, rgba(103, 232, 249, 0.12), rgba(96, 165, 250, 0.06) 55%, transparent 72%);
+    animation: fx-aurora-b 32s ease-in-out infinite alternate;
+}
+@keyframes fx-aurora-a {
+    from { transform: translate3d(0, 0, 0) scale(1); opacity: 0.75; }
+    to   { transform: translate3d(9vmax, 6vmax, 0) scale(1.14); opacity: 1; }
+}
+@keyframes fx-aurora-b {
+    from { transform: translate3d(0, 0, 0) scale(1.1); opacity: 1; }
+    to   { transform: translate3d(-8vmax, -7vmax, 0) scale(0.96); opacity: 0.7; }
+}
+
+/* ---------- 2. Shiny 流光标题（React Bits Shiny/Gradient Text） ----------
+   站名与工具页大标题：近白底色上扫过粉→紫→青的流光，
+   色标都取高明度，保证深色壁纸上的可读性。 */
+body .sidebar-logo-text > div:first-child,
+body .mobile-home-title,
+body #app .ut-heading h1 {
+    background-image: linear-gradient(110deg,
+        #ffffff 22%, #ffd6e3 38%, #ddd0ff 50%, #c9f4fd 62%, #ffffff 78%);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+    animation: fx-shiny 7s ease-in-out infinite alternate;
+}
+body .sidebar-logo-text > div:first-child span {
+    background: none !important;
+    -webkit-text-fill-color: transparent;
+}
+@keyframes fx-shiny {
+    from { background-position: 115% 0; }
+    to   { background-position: -15% 0; }
+}
+@supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+    body .sidebar-logo-text > div:first-child,
+    body .mobile-home-title,
+    body #app .ut-heading h1 { color: #fff; -webkit-text-fill-color: #fff; }
+}
+
+/* ---------- 3. Spotlight 光标光晕 + 描边亮起 ----------
+   （Aceternity Card Spotlight / Cult UI）
+   --mx/--my 由 js/ui/motion.js 以 rAF 节流写入；仅精细指针设备启用。 */
+body .sidebar-nav-item,
+body .mobile-home-tool,
+body #app .ut-card {
+    --mx: 50%;
+    --my: 50%;
+    position: relative;
+}
+body .sidebar-nav-item::after,
+body .mobile-home-tool::after,
+body #app .ut-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: radial-gradient(190px circle at var(--mx) var(--my),
+        rgba(255, 255, 255, 0.65), rgba(167, 139, 250, 0.3) 45%, transparent 72%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+            mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+    body .sidebar-nav-item:hover,
+    body .mobile-home-tool:hover,
+    body #app .ut-card:hover {
+        background-image: radial-gradient(270px circle at var(--mx) var(--my),
+            rgba(255, 255, 255, 0.1), rgba(167, 139, 250, 0.05) 42%, transparent 68%);
+    }
+    body .sidebar-nav-item:hover::after,
+    body .mobile-home-tool:hover::after,
+    body #app .ut-card:hover::after { opacity: 1; }
+    body .sidebar-nav-item:hover { transform: translateX(2px); }
+    body .sidebar-nav-item:hover .nav-icon { transform: scale(1.14) rotate(-4deg); }
+    body .mobile-home-tool:hover .mobile-home-tool-arrow { transform: translateX(3px); }
+    body .bottom-sheet .tool-item:hover .tool-icon { transform: translateY(-3px) scale(1.05); }
+}
+body .sidebar-nav-item .nav-icon { transition: transform 0.35s var(--fx-spring); }
+body .sidebar-nav-item.active .nav-icon { animation: fx-icon-pop 0.45s var(--fx-spring); }
+@keyframes fx-icon-pop {
+    0% { transform: scale(0.8); }
+    60% { transform: scale(1.18); }
+    100% { transform: scale(1); }
+}
+body .mobile-home-tool-arrow { transition: transform 0.3s var(--fx-ease); }
+body .bottom-sheet .tool-icon { transition: transform 0.35s var(--fx-spring); }
+body .bottom-sheet .tool-item:active .tool-icon { transform: scale(0.93); }
+
+/* ---------- 4. Border Beam 流光边框（Aceternity Moving Border） ----------
+   主构建按钮 / 移动端构建按钮 / 实用工具主按钮：一束彩光沿边框巡游。
+   不支持 @property 的浏览器退化为静态渐变描边，不影响使用。 */
+body #workspaceBuildBtn,
+body #floatingNav .nav-run-btn,
+body #app .ut-primary {
+    position: relative;
+}
+body #workspaceBuildBtn::before,
+body #floatingNav .nav-run-btn::before,
+body #app .ut-primary::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: conic-gradient(from var(--fx-angle),
+        transparent 0deg, transparent 248deg,
+        var(--fx-pink) 292deg, var(--fx-violet) 322deg, var(--fx-cyan) 348deg,
+        transparent 360deg);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+            mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            mask-composite: exclude;
+    animation: fx-beam 3.6s linear infinite;
+    pointer-events: none;
+}
+/* 该按钮模板里 overflow:hidden，流光环改内贴避免被裁 */
+body #floatingNav .nav-run-btn::before { inset: 0; }
+@keyframes fx-beam { to { --fx-angle: 360deg; } }
+
+/* ---------- 5. 微交互：按压回弹 + 触控目标 ≥44px ----------
+   （Motion Primitives / Animate UI） */
+body .mobile-home-tool {
+    transition: transform 0.28s var(--fx-spring), background-color 0.2s ease;
+}
+body .mobile-home-tool:active { transform: scale(0.97); }
+body .mobile-home-tool:active .mobile-home-tool-icon { transform: scale(1.08) rotate(-4deg); }
+body .mobile-home-tool-icon { transition: transform 0.35s var(--fx-spring); }
+
+body #app .ut-primary,
+body #app .ut-secondary,
+body #app .ut-back,
+body #app .ut-copy,
+body .editor-action-btn,
+body .sidebar-action-btn,
+body #floatingNav .nav-run-btn,
+body #floatingNav .nav-item,
+body .qq-chat-action {
+    transition: transform 0.28s var(--fx-spring), background-color 0.2s ease,
+        border-color 0.2s ease, color 0.2s ease;
+}
+body #app .ut-primary:active,
+body #app .ut-secondary:active,
+body #app .ut-back:active,
+body #app .ut-copy:active,
+body .editor-action-btn:active,
+body .sidebar-action-btn:active,
+body #floatingNav .nav-run-btn:active,
+body #floatingNav .nav-item:active,
+body .qq-chat-action:active { transform: scale(0.95); }
+@media (hover: hover) and (pointer: fine) {
+    body #app .ut-primary:hover,
+    body #floatingNav .nav-run-btn:hover { transform: translateY(-1px); }
+}
+
+/* 触控目标补足到 44px（只增高，不改布局结构） */
+body .editor-action-btn,
+body #app .ut-back,
+body #floatingNav .nav-run-btn { min-height: 44px; }
+body .mobile-home-announce { width: 44px; height: 44px; }
+
+/* 键盘焦点环（动效再炫也不能吃掉无障碍） */
+body .sidebar-nav-item:focus-visible,
+body .mobile-home-tool:focus-visible,
+body .bottom-sheet .tool-item:focus-visible,
+body #app .ut-primary:focus-visible,
+body #app .ut-secondary:focus-visible,
+body #workspaceBuildBtn:focus-visible,
+body #floatingNav .nav-run-btn:focus-visible {
+    outline: 2px solid rgba(167, 139, 250, 0.85);
+    outline-offset: 2px;
+}
+
+/* ---------- 6. Stagger Blur-Fade 入场 ----------
+   （Motion Primitives 列表交错 / React Bits BlurText 式模糊淡入）
+   --fx-i 由 motion.js 写入（封顶 16）；fill 只用 backwards，
+   入场结束后不占用 transform，hover 动效照常。 */
+@keyframes fx-rise {
+    from { opacity: 0; transform: translateY(10px); filter: blur(6px); }
+    to   { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+body .sidebar-nav-item,
+body .mobile-home-tool,
+body .bottom-sheet .tool-item {
+    animation: fx-rise 0.55s var(--fx-ease) backwards;
+    animation-delay: calc(var(--fx-i, 0) * 35ms);
+}
+body #app .ut-heading,
+body #app .ut-card {
+    animation: fx-rise 0.5s var(--fx-ease) backwards;
+}
+body #app .ut-card { animation-delay: 70ms; }
+body .mobile-home-header,
+body .mobile-home-group-title {
+    animation: fx-rise 0.5s var(--fx-ease) backwards;
+}
+
+/* ---------- 7. 减少动态偏好：全部动效停表，保留静态质感 ---------- */
+@media (prefers-reduced-motion: reduce) {
+    body .env .env-mesh::before,
+    body .env .env-mesh::after,
+    body .sidebar-logo-text > div:first-child,
+    body .mobile-home-title,
+    body #app .ut-heading h1,
+    body #workspaceBuildBtn::before,
+    body #floatingNav .nav-run-btn::before,
+    body #app .ut-primary::before,
+    body .sidebar-nav-item,
+    body .mobile-home-tool,
+    body .bottom-sheet .tool-item,
+    body #app .ut-heading,
+    body #app .ut-card,
+    body .mobile-home-header,
+    body .mobile-home-group-title,
+    body .sidebar-nav-item.active .nav-icon {
+        animation: none !important;
+    }
+    body .sidebar-nav-item,
+    body .mobile-home-tool,
+    body .bottom-sheet .tool-icon,
+    body .sidebar-nav-item .nav-icon {
+        transition: none !important;
+    }
+    body .env .env-mesh::before,
+    body .env .env-mesh::after { opacity: 0.55; }
+}
