@@ -50,6 +50,9 @@
             "'": "&#39;"
         }[ch])));
     }
+    function escapeRegExp(s) {
+        return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
     function normalizeDomain(value) {
         let input = String(value || "").trim().replace(/[。．｡]/g, ".");
         if (!input) throw new Error("请先输入域名。");
@@ -565,4 +568,4 @@
         }
     };
     GuYiApp.utility = utility;
-})();
+});
