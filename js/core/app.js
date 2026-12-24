@@ -54,7 +54,7 @@ const GuYiApp = {
         this._initEvents();
         this.ui.switchMode("js");
         this.ui.initMobileHome();
-        if (this.ui.isMobileView()) this.ui.showMobileHome();
+        this.ui.showMobileHome();
         if (this.membership) this.membership.init();
     },
     // Static wallpaper is rendered via CSS in app-template.js; no video init needed.
