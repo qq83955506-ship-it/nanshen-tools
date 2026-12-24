@@ -249,31 +249,50 @@ GuYiApp.ui = {
     initMobileHome() {
         if (document.getElementById("mobileHomePage")) return;
         const groups = [
-            { title: "代码处理", tools: [
-                { action: "ui:switchModeSheet:js", icon: "ph-file-js", color: "#facc15", name: "JS 混淆", desc: "Lotus Pavilion JavaScript，本地混淆加密" },
-                { action: "ui:switchModeSheet:html", icon: "ph-file-html", color: "#fb923c", name: "HTML 混淆", desc: "整页加密转 JS 渲染，防扒防逆向" }
-            ] },
-            { title: "转换与打包", tools: [
-                { action: "ui:switchModeSheet:html2js", icon: "ph-file-js", color: "#4ade80", name: "HTML 转 JS", desc: "生成 HTML 壳 + app.js 的 ZIP 包" },
-                { action: "ui:switchModeSheet:webclip", icon: "ph-apple-logo", color: "#ffffff", name: "免签 WebClip", desc: "生成 iOS 桌面图标描述文件" }
-            ] },
-            { title: "实用工具", tools: [
-                { action: "ui:switchQQChatSheet", icon: "ph-chat-circle-dots", color: "#7dd3fc", name: "QQ 强制聊天搜索", desc: "输入 QQ 号直接发起聊天" },
-                { action: "ui:switchUtilityTool:whois", icon: "ph-globe-hemisphere-west", color: "#67e8f9", name: "域名 Whois 查询", desc: "注册商、到期时间、状态" },
-                { action: "ui:switchUtilityTool:icp", icon: "ph-certificate", color: "#6ee7b7", name: "ICP 备案查询", desc: "查域名备案号与主体" },
-                { action: "ui:switchUtilityTool:idn", icon: "ph-translate", color: "#c4b5fd", name: "中文域名转码", desc: "中文域名与 Punycode 互转" },
-                { action: "ui:switchUtilityTool:qr", icon: "ph-qr-code", color: "#fcd34d", name: "二维码生成", desc: "文本、链接生成二维码" },
-                { action: "ui:switchUtilityTool:base64", icon: "ph-code", color: "#93c5fd", name: "Base64 编解码", desc: "文本 Base64 互转" },
-                { action: "ui:switchUtilityTool:json", icon: "ph-brackets-curly", color: "#fda4af", name: "JSON 工具", desc: "格式化校验压缩" },
-                { action: "ui:switchUtilityTool:imgzip", icon: "ph-image", color: "#86efac", name: "图片压缩转换", desc: "压缩转 JPG/PNG/WebP" },
-                { action: "ui:switchUtilityTool:emoji", icon: "ph-smiley", color: "#fde68a", name: "Emoji 大全", desc: "点击复制表情" },
-                { action: "ui:switchUtilityTool:codeobf", icon: "ph-file-code", color: "#c4b5fd", name: "Python/Shell/PHP 混淆", desc: "代码封装混淆" },
-                { action: "ui:switchUtilityTool:jsbeautify", icon: "ph-magic-wand", color: "#67e8f9", name: "JS 美化反混淆", desc: "压缩代码展开" },
-                { action: "ui:switchUtilityTool:watermark", icon: "ph-stamp", color: "#f9a8d4", name: "图片文字水印", desc: "批量加斜向平铺水印" },
+            { title: "电商运营", tools: [
                 { action: "ui:switchUtilityTool:profit", icon: "ph-calculator", color: "#fcd34d", name: "电商利润/ROI 计算器", desc: "利润、利润率、保本ROI" },
                 { action: "ui:switchUtilityTool:title", icon: "ph-text-aa", color: "#fda4af", name: "标题字数+违禁词检测", desc: "淘宝口径字数与违禁词" },
                 { action: "ui:switchUtilityTool:contentcheck", icon: "ph-shield-warning", color: "#fda4af", name: "内容违禁词检测", desc: "全文六类违禁词标红" },
-                { action: "ui:switchUtilityTool:resize", icon: "ph-crop", color: "#86efac", name: "主图批量改尺寸", desc: "居中裁剪缩放下载" }
+                { action: "ui:switchUtilityTool:titlecombo", icon: "ph-text-aa", color: "#c4b5fd", name: "关键词标题组合器", desc: "拼标题标字数查违禁" },
+                { action: "ui:switchUtilityTool:fullcut", icon: "ph-shopping-cart", color: "#fcd34d", name: "跨店满减凑单", desc: "凑满差额与折扣率" },
+                { action: "ui:switchUtilityTool:stack", icon: "ph-tag", color: "#f9a8d4", name: "到手价/优惠叠加", desc: "券+金币+红包叠加" },
+                { action: "ui:switchUtilityTool:traffic", icon: "ph-chart-line", color: "#67e8f9", name: "流量目标反推", desc: "访客点击与推广预算" },
+                { action: "ui:switchUtilityTool:restock", icon: "ph-package", color: "#86efac", name: "库存补货测算", desc: "补货点与建议量" },
+                { action: "ui:switchUtilityTool:resize", icon: "ph-crop", color: "#86efac", name: "主图批量改尺寸", desc: "800/1600 居中裁剪" }
+            ] },
+            { title: "图片处理", tools: [
+                { action: "ui:switchUtilityTool:imgzip", icon: "ph-image", color: "#86efac", name: "图片压缩转换", desc: "压缩转 JPG/PNG/WebP" },
+                { action: "ui:switchUtilityTool:watermark", icon: "ph-stamp", color: "#f9a8d4", name: "图片文字水印", desc: "批量平铺水印" },
+                { action: "ui:switchUtilityTool:collage", icon: "ph-squares-four", color: "#93c5fd", name: "拼图/九宫格切图", desc: "多图拼一张或切九宫格" },
+                { action: "ui:switchUtilityTool:colorpick", icon: "ph-eyedropper", color: "#fde68a", name: "图片取色+主色", desc: "点击取色提取主色" },
+                { action: "ui:switchUtilityTool:imgborder", icon: "ph-frame-corners", color: "#c4b5fd", name: "边框/圆角/阴影", desc: "主图美化导出" },
+                { action: "ui:switchUtilityTool:qr", icon: "ph-qr-code", color: "#fcd34d", name: "二维码生成", desc: "文本链接生成二维码" },
+                { action: "ui:switchUtilityTool:emoji", icon: "ph-smiley", color: "#fde68a", name: "Emoji 大全", desc: "点击复制表情" }
+            ] },
+            { title: "文本与数据", tools: [
+                { action: "ui:switchUtilityTool:base64", icon: "ph-code", color: "#93c5fd", name: "Base64 编解码", desc: "文本 Base64 互转" },
+                { action: "ui:switchUtilityTool:json", icon: "ph-brackets-curly", color: "#fda4af", name: "JSON 工具", desc: "格式化校验压缩" },
+                { action: "ui:switchUtilityTool:dedupe", icon: "ph-list-bullets", color: "#67e8f9", name: "文本去重/排序/替换", desc: "关键词表清洗" },
+                { action: "ui:switchUtilityTool:csvjson", icon: "ph-table", color: "#86efac", name: "CSV ↔ JSON", desc: "表格数据互转" },
+                { action: "ui:switchUtilityTool:wordcount", icon: "ph-text-t", color: "#f9a8d4", name: "字数统计+阅读时长", desc: "写稿自查" },
+                { action: "ui:switchUtilityTool:toolbox", icon: "ph-wrench", color: "#d1d5db", name: "时间戳+密码+颜色", desc: "三合一小工具" }
+            ] },
+            { title: "代码处理", tools: [
+                { action: "ui:switchModeSheet:js", icon: "ph-file-js", color: "#facc15", name: "JS 混淆", desc: "本地混淆加密" },
+                { action: "ui:switchModeSheet:html", icon: "ph-file-html", color: "#fb923c", name: "HTML 混淆", desc: "整页加密防扒" },
+                { action: "ui:switchModeSheet:html2js", icon: "ph-file-js", color: "#4ade80", name: "HTML 转 JS", desc: "生成 ZIP 包" },
+                { action: "ui:switchModeSheet:webclip", icon: "ph-apple-logo", color: "#ffffff", name: "免签 WebClip", desc: "iOS 桌面图标" },
+                { action: "ui:switchUtilityTool:codeobf", icon: "ph-file-code", color: "#c4b5fd", name: "Python/Shell/PHP 混淆", desc: "代码封装混淆" },
+                { action: "ui:switchUtilityTool:jsbeautify", icon: "ph-magic-wand", color: "#67e8f9", name: "JS 美化反混淆", desc: "压缩代码展开" }
+            ] },
+            { title: "查询与生活", tools: [
+                { action: "ui:switchQQChatSheet", icon: "ph-chat-circle-dots", color: "#7dd3fc", name: "QQ 强制聊天搜索", desc: "输入 QQ 号发起聊天" },
+                { action: "ui:switchUtilityTool:whois", icon: "ph-globe-hemisphere-west", color: "#67e8f9", name: "域名 Whois 查询", desc: "注册商到期状态" },
+                { action: "ui:switchUtilityTool:icp", icon: "ph-certificate", color: "#6ee7b7", name: "ICP 备案查询", desc: "备案号与主体" },
+                { action: "ui:switchUtilityTool:idn", icon: "ph-translate", color: "#c4b5fd", name: "中文域名转码", desc: "Punycode 互转" },
+                { action: "ui:switchUtilityTool:mortgage", icon: "ph-house", color: "#86efac", name: "房贷计算", desc: "月供与总利息" },
+                { action: "ui:switchUtilityTool:tax", icon: "ph-receipt", color: "#fda4af", name: "个税计算", desc: "应纳税额与到手" },
+                { action: "ui:switchUtilityTool:bmi", icon: "ph-heart", color: "#f9a8d4", name: "BMI+日期差/倒计时", desc: "健康与日期" }
             ] }
         ];
         const groupHtml = groups.map(group => `
