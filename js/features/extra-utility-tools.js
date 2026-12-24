@@ -585,11 +585,272 @@
         setResult(`<div class="ut-result-grid">${rows.map(([l,v]) => `<div class="ut-result-item"><span>${esc(l)}</span><strong>${esc(v)}</strong></div>`).join("")}</div>`);
     };
 
+    Object.assign(GuYiApp.utilityPanels, {
+        mortgage: `<div class="ut-card">
+            <div class="ut-qr-options">
+                <div><label class="ut-label" for="mgAmount">贷款金额</label><input id="mgAmount" class="ut-input" type="number" min="0" step="0.01" value="1000000"></div>
+                <div><label class="ut-label" for="mgRate">年利率%</label><input id="mgRate" class="ut-input" type="number" min="0" step="0.01" value="4.2"></div>
+                <div><label class="ut-label" for="mgYears">贷款年限</label><input id="mgYears" class="ut-input" type="number" min="1" step="1" value="30"></div>
+                <div><label class="ut-label" for="mgType">还款方式</label><select id="mgType" class="ut-input"><option value="equal">等额本息</option><option value="principal">等额本金</option></select></div>
+            </div>
+            <div class="ut-form-actions"><button class="ut-primary" type="button" data-action="utility:calcMortgage">计算</button></div>
+            <div id="utilityToolResult" class="ut-results" aria-live="polite"></div>
+            <p class="ut-hint">等额本息月供固定；等额本金月供递减，显示首月月供。</p>
+        </div>`,
+        tax: `<div class="ut-card">
+            <div class="ut-qr-options">
+                <div><label class="ut-label" for="taxSalary">月薪</label><input id="taxSalary" class="ut-input" type="number" min="0" step="0.01" value="10000"></div>
+                <div><label class="ut-label" for="taxSocial">五险一金</label><input id="taxSocial" class="ut-input" type="number" min="0" step="0.01" value="1000"></div>
+                <div><label class="ut-label" for="taxSpecial">专项附加扣除</label><input id="taxSpecial" class="ut-input" type="number" min="0" step="0.01" value="0"></div>
+                <div><label class="ut-label" for="taxThreshold">起征点</label><input id="taxThreshold" class="ut-input" type="number" min="0" step="0.01" value="5000"></div>
+            </div>
+            <div class="ut-form-actions"><button class="ut-primary" type="button" data-action="utility:calcTax">计算</button></div>
+            <div id="utilityToolResult" class="ut-results" aria-live="polite"></div>
+            <p class="ut-hint">按月度税率表计算，专项附加扣除按月输入。</p>
+        </div>`,
+        bmi: `<div class="ut-card">
+            <h3 style="margin:0 0 8px">BMI</h3>
+            <div class="ut-qr-options">
+                <div><label class="ut-label" for="bmiHeight">身高(cm)</label><input id="bmiHeight" class="ut-input" type="number" min="0" step="0.1" value="170"></div>
+                <div><label class="ut-label" for="bmiWeight">体重(kg)</label><input id="bmiWeight" class="ut-input" type="number" min="0" step="0.1" value="65"></div>
+            </div>
+            <h3 style="margin:12px 0 8px">日期差</h3>
+            <div class="ut-qr-options">
+                <div><label class="ut-label" for="bmiStart">开始日期</label><input id="bmiStart" class="ut-input" type="date"></div>
+                <div><label class="ut-label" for="bmiEnd">结束日期</label><input id="bmiEnd" class="ut-input" type="date"></div>
+            </div>
+            <h3 style="margin:12px 0 8px">倒计时</h3>
+            <div><label class="ut-label" for="bmiTarget">目标日期</label><input id="bmiTarget" class="ut-input" type="date"></div>
+            <div class="ut-form-actions"><button class="ut-primary" type="button" data-action="utility:calcBmiDate">计算</button></div>
+            <div id="utilityToolResult" class="ut-results" aria-live="polite"></div>
+        </div>`,
+        toolbox: `<div class="ut-card">
+            <h3 style="margin:0 0 8px">时间戳转换</h3>
+            <label class="ut-label" for="tbTs">时间戳（秒或毫秒）</label>
+            <input id="tbTs" class="ut-input" type="text" value="1700000000">
+            <div class="ut-form-actions"><button class="ut-primary" type="button" data-action="utility:tsToDate">转为日期</button></div>
+            <label class="ut-label" for="tbDate">日期时间（本地）</label>
+            <input id="tbDate" class="ut-input" type="datetime-local">
+            <div class="ut-form-actions"><button class="ut-primary" type="button" data-action="utility:dateToTs">转为时间戳</button></div>
+            <h3 style="margin:12px 0 8px">密码生成</h3>
+            <label class="ut-label" for="tbPwdLen">长度</label>
+            <input id="tbPwdLen" class="ut-input" type="number" min="4" max="64" value="16">
+            <div class="ut-form-actions"><button class="ut-primary" type="button" data-action="utility:genPassword">生成密码</button><button class="ut-secondary" type="button" data-action="utility:copyField:tbPwdOut">复制</button></div>
+            <input id="tbPwdOut" class="ut-input ut-mono" type="text" readonly>
+            <h3 style="margin:12px 0 8px">颜色转换</h3>
+            <label class="ut-label" for="tbHex">HEX</label>
+            <input id="tbHex" class="ut-input" type="text" value="#3b82f6">
+            <div class="ut-form-actions"><button class="ut-primary" type="button" data-action="utility:hexToRgb">HEX → RGB/HSL</button></div>
+            <label class="ut-label" for="tbRgb">RGB (r,g,b)</label>
+            <input id="tbRgb" class="ut-input" type="text" value="59,130,246">
+            <div class="ut-form-actions"><button class="ut-primary" type="button" data-action="utility:rgbToHex">RGB → HEX/HSL</button></div>
+            <div id="utilityToolResult" class="ut-results" aria-live="polite"></div>
+        </div>`
+    });
+
+    GuYiApp.utility.calcMortgage = function() {
+        const amount = num("mgAmount");
+        const rate = num("mgRate");
+        const years = num("mgYears");
+        const typeEl = document.getElementById("mgType");
+        const type = typeEl ? typeEl.value : "equal";
+        if (![amount, rate, years].every(Number.isFinite)) { setResult(error("请输入有效数字。")); return; }
+        if (amount < 0 || rate < 0 || years <= 0) { setResult(error("金额/利率不能为负，年限必须大于0。")); return; }
+        const n = Math.round(years * 12);
+        const r = rate / 100 / 12;
+        let totalInterest = 0;
+        let total = 0;
+        let monthly = 0;
+        let firstMonthly = 0;
+        let lastMonthly = 0;
+        const principalMonthly = amount / n;
+        if (type === "equal") {
+            if (r === 0) monthly = amount / n;
+            else monthly = amount * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
+            total = monthly * n;
+            totalInterest = total - amount;
+        } else {
+            firstMonthly = principalMonthly + amount * r;
+            lastMonthly = principalMonthly + principalMonthly * r;
+            totalInterest = amount * r * (n + 1) / 2;
+            total = amount + totalInterest;
+            monthly = firstMonthly;
+        }
+        const rows = [];
+        rows.push(["贷款金额", fmt(amount)]);
+        rows.push(["年利率", fmt(rate) + "%"]);
+        rows.push(["贷款年限", fmt(years, 0) + " 年 (" + n + " 期)"]);
+        rows.push(["还款方式", type === "equal" ? "等额本息" : "等额本金"]);
+        if (type === "equal") rows.push(["月供", fmt(monthly)]);
+        else { rows.push(["首月月供", fmt(firstMonthly)]); rows.push(["末月月供", fmt(lastMonthly)]); }
+        rows.push(["总利息", fmt(totalInterest)]);
+        rows.push(["总还款", fmt(total)]);
+        setResult(`<div class="ut-result-grid">${rows.map(([l, v]) => `<div class="ut-result-item"><span>${esc(l)}</span><strong>${esc(v)}</strong></div>`).join("")}</div>`);
+    };
+
+    GuYiApp.utility.calcTax = function() {
+        const salary = num("taxSalary");
+        const social = num("taxSocial");
+        const special = num("taxSpecial");
+        const threshold = num("taxThreshold");
+        if (![salary, social, special, threshold].every(Number.isFinite)) { setResult(error("请输入有效数字。")); return; }
+        if ([salary, social, special, threshold].some(v => v < 0)) { setResult(error("数值不能为负数。")); return; }
+        const taxable = salary - social - special - threshold;
+        const brackets = [[3000, 0.03, 0], [12000, 0.10, 210], [25000, 0.20, 1410], [35000, 0.25, 2660], [55000, 0.30, 4410], [80000, 0.35, 7160], [Infinity, 0.45, 15160]];
+        let rate = 0; let deduction = 0;
+        if (taxable > 0) {
+            for (const [limit, r, d] of brackets) {
+                if (taxable <= limit) { rate = r; deduction = d; break; }
+            }
+        }
+        const tax = taxable > 0 ? (taxable * rate - deduction) : 0;
+        const hand = salary - social - tax;
+        const rows = [
+            ["月薪", fmt(salary)],
+            ["五险一金", fmt(social)],
+            ["专项附加扣除", fmt(special)],
+            ["起征点", fmt(threshold)],
+            ["应纳税所得额", fmt(Math.max(0, taxable))],
+            ["税率", (rate * 100) + "%"],
+            ["个人所得税", fmt(tax)],
+            ["税后到手", fmt(hand)]
+        ];
+        setResult(`<div class="ut-result-grid">${rows.map(([l, v]) => `<div class="ut-result-item"><span>${esc(l)}</span><strong>${esc(v)}</strong></div>`).join("")}</div>`);
+    };
+
+    GuYiApp.utility.calcBmiDate = function() {
+        const h = num("bmiHeight");
+        const w = num("bmiWeight");
+        const rows = [];
+        if (Number.isFinite(h) && h > 0 && Number.isFinite(w) && w > 0) {
+            const bmi = w / Math.pow(h / 100, 2);
+            let level = "";
+            if (bmi < 18.5) level = "偏瘦";
+            else if (bmi < 24) level = "正常";
+            else if (bmi < 28) level = "超重";
+            else level = "肥胖";
+            rows.push(["BMI", fmt(bmi)]);
+            rows.push(["分级", level]);
+        } else {
+            rows.push(["BMI", "请输入有效身高体重"]);
+        }
+        const s = (document.getElementById("bmiStart") || {}).value || "";
+        const e = (document.getElementById("bmiEnd") || {}).value || "";
+        if (s && e) {
+            const d1 = new Date(s);
+            const d2 = new Date(e);
+            const diff = Math.round((d2 - d1) / 86400000);
+            rows.push(["日期差(天)", String(diff)]);
+        }
+        const t = (document.getElementById("bmiTarget") || {}).value || "";
+        if (t) {
+            const now = new Date();
+            now.setHours(0, 0, 0, 0);
+            const target = new Date(t);
+            const rem = Math.round((target - now) / 86400000);
+            rows.push(["倒计时(天)", String(rem)]);
+        }
+        setResult(`<div class="ut-result-grid">${rows.map(([l, v]) => `<div class="ut-result-item"><span>${esc(l)}</span><strong>${esc(v)}</strong></div>`).join("")}</div>`);
+    };
+
+    GuYiApp.utility.tsToDate = function() {
+        const raw = ((document.getElementById("tbTs") || {}).value || "").trim();
+        const n = Number(raw);
+        if (!Number.isFinite(n)) { setResult(error("请输入有效时间戳。")); return; }
+        const ms = n > 1e12 ? n : n * 1000;
+        const d = new Date(ms);
+        if (isNaN(d.getTime())) { setResult(error("无效时间戳。")); return; }
+        const rows = [
+            ["本地时间", d.toLocaleString()],
+            ["ISO", d.toISOString()],
+            ["秒", String(Math.floor(ms / 1000))],
+            ["毫秒", String(ms)]
+        ];
+        setResult(`<div class="ut-result-grid">${rows.map(([l, v]) => `<div class="ut-result-item"><span>${esc(l)}</span><strong>${esc(v)}</strong></div>`).join("")}</div>`);
+    };
+
+    GuYiApp.utility.dateToTs = function() {
+        const v = (document.getElementById("tbDate") || {}).value || "";
+        if (!v) { setResult(error("请选择日期时间。")); return; }
+        const d = new Date(v);
+        if (isNaN(d.getTime())) { setResult(error("无效日期。")); return; }
+        const ms = d.getTime();
+        const rows = [
+            ["秒", String(Math.floor(ms / 1000))],
+            ["毫秒", String(ms)],
+            ["ISO", d.toISOString()]
+        ];
+        setResult(`<div class="ut-result-grid">${rows.map(([l, v]) => `<div class="ut-result-item"><span>${esc(l)}</span><strong>${esc(v)}</strong></div>`).join("")}</div>`);
+    };
+
+    GuYiApp.utility.genPassword = function() {
+        const len = Math.max(4, Math.min(64, parseInt(((document.getElementById("tbPwdLen") || {}).value), 10) || 16));
+        const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()-_=+";
+        let out = "";
+        const arr = new Uint32Array(len);
+        crypto.getRandomValues(arr);
+        for (let i = 0; i < len; i++) out += chars[arr[i] % chars.length];
+        const field = document.getElementById("tbPwdOut");
+        if (field) field.value = out;
+        setResult(info("已生成密码。"));
+    };
+
+    function rgbToHsl(r, g, b) {
+        r /= 255; g /= 255; b /= 255;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        let h = 0, s = 0, l = (max + min) / 2;
+        if (max !== min) {
+            const d = max - min;
+            s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+            switch (max) { case r: h = (g - b) / d + (g < b ? 6 : 0); break; case g: h = (b - r) / d + 2; break; case b: h = (r - g) / d + 4; break; }
+            h = Math.round(h * 60);
+        }
+        return { h: h, s: Math.round(s * 100), l: Math.round(l * 100) };
+    }
+
+    GuYiApp.utility.hexToRgb = function() {
+        const hex = ((document.getElementById("tbHex") || {}).value || "").trim();
+        const m = hex.replace("#", "").match(/^([0-9a-f]{3}|[0-9a-f]{6})$/i);
+        if (!m) { setResult(error("HEX 格式无效。")); return; }
+        let h = m[1];
+        if (h.length === 3) h = h.split("").map(c => c + c).join("");
+        const r = parseInt(h.slice(0, 2), 16);
+        const g = parseInt(h.slice(2, 4), 16);
+        const b = parseInt(h.slice(4, 6), 16);
+        const hsl = rgbToHsl(r, g, b);
+        const rows = [
+            ["HEX", "#" + h.toLowerCase()],
+            ["RGB", "rgb(" + r + ", " + g + ", " + b + ")"],
+            ["HSL", "hsl(" + hsl.h + ", " + hsl.s + "%, " + hsl.l + "%)"]
+        ];
+        setResult(`<div class="ut-result-grid">${rows.map(([l, v]) => `<div class="ut-result-item"><span>${esc(l)}</span><strong>${esc(v)}</strong></div>`).join("")}</div>`);
+    };
+
+    GuYiApp.utility.rgbToHex = function() {
+        const parts = ((document.getElementById("tbRgb") || {}).value || "").split(/[,\s]+/).filter(Boolean).map(Number);
+        if (parts.length < 3 || parts.some(v => !Number.isFinite(v) || v < 0 || v > 255)) { setResult(error("RGB 格式无效，需 0-255。")); return; }
+        const r = Math.round(parts[0]);
+        const g = Math.round(parts[1]);
+        const b = Math.round(parts[2]);
+        const hex = "#" + [r, g, b].map(v => v.toString(16).padStart(2, "0")).join("");
+        const hsl = rgbToHsl(r, g, b);
+        const rows = [
+            ["HEX", hex],
+            ["RGB", "rgb(" + r + ", " + g + ", " + b + ")"],
+            ["HSL", "hsl(" + hsl.h + ", " + hsl.s + "%, " + hsl.l + "%)"]
+        ];
+        setResult(`<div class="ut-result-grid">${rows.map(([l, v]) => `<div class="ut-result-item"><span>${esc(l)}</span><strong>${esc(v)}</strong></div>`).join("")}</div>`);
+    };
+
     GuYiApp.utilityExtraSetup = (function(orig) {
         return function(tool) {
             if (typeof orig === "function") orig(tool);
             if (tool === "dedupe") GuYiApp.utility.runDedupe();
             if (tool === "wordcount") GuYiApp.utility.runWordCount();
+            if (tool === "mortgage") GuYiApp.utility.calcMortgage();
+            if (tool === "tax") GuYiApp.utility.calcTax();
+            if (tool === "bmi") GuYiApp.utility.calcBmiDate();
+            if (tool === "toolbox") GuYiApp.utility.genPassword();
         };
     })(GuYiApp.utilityExtraSetup);
 
