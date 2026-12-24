@@ -192,7 +192,7 @@ GuYiApp.ui = {
         });
     },
     switchUtilityTool(tool) {
-        if (![ "whois", "icp", "idn", "qr", "watermark", "base64", "json", "imgzip", "emoji", "codeobf", "jsbeautify", "profit", "title", "resize", "fullcut", "stack", "traffic", "titlecombo", "restock", "collage", "colorpick", "imgborder", "dedupe", "csvjson", "wordcount", "mortgage", "tax", "bmi", "toolbox" ].includes(tool)) return;
+        if (![ "whois", "icp", "idn", "qr", "watermark", "base64", "json", "imgzip", "emoji", "codeobf", "jsbeautify", "profit", "title", "contentcheck", "resize", "fullcut", "stack", "traffic", "titlecombo", "restock", "collage", "colorpick", "imgborder", "dedupe", "csvjson", "wordcount", "mortgage", "tax", "bmi", "toolbox" ].includes(tool)) return;
         GuYiApp.ui.exitMobileHome();
         GuYiApp.ui.haptics();
         GuYiApp.state.activePage = "utility";
@@ -214,7 +214,7 @@ GuYiApp.ui = {
             icp: "ICP",
             idn: "IDN",
             qr: "QR",
-            watermark: "Watermark", base64: "Base64", json: "Json", imgzip: "Imgzip", emoji: "Emoji", codeobf: "Codeobf", jsbeautify: "Jsbeautify", profit: "Profit", title: "Title", resize: "Resize",
+            watermark: "Watermark", base64: "Base64", json: "Json", imgzip: "Imgzip", emoji: "Emoji", codeobf: "Codeobf", jsbeautify: "Jsbeautify", profit: "Profit", title: "Title", contentcheck: "Contentcheck", resize: "Resize",
             fullcut: "Fullcut", stack: "Stack", traffic: "Traffic", titlecombo: "Titlecombo", restock: "Restock",
             collage: "Collage", colorpick: "Colorpick", imgborder: "Imgborder", dedupe: "Dedupe", csvjson: "Csvjson",
             wordcount: "Wordcount", mortgage: "Mortgage", tax: "Tax", bmi: "Bmi", toolbox: "Toolbox"
@@ -272,6 +272,7 @@ GuYiApp.ui = {
                 { action: "ui:switchUtilityTool:watermark", icon: "ph-stamp", color: "#f9a8d4", name: "图片文字水印", desc: "批量加斜向平铺水印" },
                 { action: "ui:switchUtilityTool:profit", icon: "ph-calculator", color: "#fcd34d", name: "电商利润/ROI 计算器", desc: "利润、利润率、保本ROI" },
                 { action: "ui:switchUtilityTool:title", icon: "ph-text-aa", color: "#fda4af", name: "标题字数+违禁词检测", desc: "淘宝口径字数与违禁词" },
+                { action: "ui:switchUtilityTool:contentcheck", icon: "ph-shield-warning", color: "#fda4af", name: "内容违禁词检测", desc: "全文六类违禁词标红" },
                 { action: "ui:switchUtilityTool:resize", icon: "ph-crop", color: "#86efac", name: "主图批量改尺寸", desc: "居中裁剪缩放下载" }
             ] }
         ];
