@@ -296,16 +296,16 @@ GuYiApp.ui = {
             ] }
         ];
         const groupHtml = groups.map(group => `
-            <div class="mobile-home-group-title">${group.title}</div>
-            ${group.tools.map(tool => `
-            <button type="button" class="mobile-home-tool" data-action="${tool.action}">
-                <span class="mobile-home-tool-icon" style="color:${tool.color}"><i class="ph ${tool.icon}"></i></span>
-                <span class="mobile-home-tool-text">
-                    <span class="mobile-home-tool-name">${tool.name}</span>
-                    <span class="mobile-home-tool-desc">${tool.desc}</span>
-                </span>
-                <i class="ph ph-caret-right mobile-home-tool-arrow"></i>
-            </button>`).join("")}`).join("");
+            <section class="mobile-home-card">
+                <div class="mobile-home-group-title">${group.title}<span class="mobile-home-count">${group.tools.length}</span></div>
+                <div class="mobile-home-grid">
+                ${group.tools.map(tool => `
+                <button type="button" class="mobile-home-tile" data-action="${tool.action}" title="${tool.desc}">
+                    <span class="mobile-home-tool-icon" style="color:${tool.color}"><i class="ph ${tool.icon}"></i></span>
+                    <span class="mobile-home-tile-name">${tool.name}</span>
+                </button>`).join("")}
+                </div>
+            </section>`).join("");
         const style = document.createElement("style");
         style.textContent = `
             #mobileHomePage { display: none; }
@@ -351,6 +351,22 @@ GuYiApp.ui = {
                 .mobile-home-tool-name { font-size: 15px; font-weight: 700; color: rgba(255,255,255,0.94); }
                 .mobile-home-tool-desc { font-size: 12px; color: rgba(255,255,255,0.42); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
                 .mobile-home-tool-arrow { color: rgba(255,255,255,0.3); font-size: 15px; flex-shrink: 0; }
+
+                .mobile-home-card { margin: 0 0 16px; padding: 16px 14px 14px; border-radius: 24px;
+                    background: rgba(255,255,255,0.07); border: 0.5px solid rgba(255,255,255,0.14);
+                    box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 12px 32px -12px rgba(0,0,0,0.35);
+                    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+                .mobile-home-card .mobile-home-group-title { margin: 0 2px 12px; font-size: 14px; color: rgba(255,255,255,0.9); display:flex; align-items:center; gap:8px; }
+                .mobile-home-count { font-size: 11px; font-weight: 700; color: #7dd3fc; background: rgba(125,211,252,0.14); padding: 1px 8px; border-radius: 999px; letter-spacing: 0; }
+                .mobile-home-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+                .mobile-home-tile { display: flex; flex-direction: column; align-items: center; gap: 8px;
+                    padding: 14px 6px 12px; border-radius: 16px; cursor: pointer; text-align: center;
+                    background: rgba(255,255,255,0.06); border: 0.5px solid rgba(255,255,255,0.09);
+                    transition: transform 0.15s ease, background 0.15s ease; }
+                .mobile-home-tile:active { transform: scale(0.96); background: rgba(255,255,255,0.14); }
+                .mobile-home-tile .mobile-home-tool-icon { width: 40px; height: 40px; font-size: 22px; border-radius: 13px; background: rgba(255,255,255,0.08); }
+                .mobile-home-tile-name { font-size: 12px; font-weight: 600; line-height: 1.35; color: rgba(255,255,255,0.92);
+                    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
                 .mobile-home-footer { text-align: center; font-size: 11px; color: rgba(255,255,255,0.3); padding: 22px 0 4px; }
                 .mobile-home-footer a { color: inherit; text-decoration: none; }
             }`;
