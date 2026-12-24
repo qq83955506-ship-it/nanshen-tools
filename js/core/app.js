@@ -17,7 +17,6 @@ const GuYiApp = {
     },
     init() {
         document.body.insertAdjacentHTML("afterbegin", AppUI_Template);
-        this._initVideoWallpaper();
         DOM.input = document.getElementById("sourceInput");
         DOM.webclipForm = document.getElementById("webclipForm");
         DOM.editorActions = document.getElementById("editorHeaderActions");
@@ -58,36 +57,7 @@ const GuYiApp = {
         if (this.ui.isMobileView()) this.ui.showMobileHome();
         if (this.membership) this.membership.init();
     },
-    _initVideoWallpaper() {
-        const pcV = document.getElementById("video-pc");
-        const mobV = document.getElementById("video-mobile");
-        const pcWallpaper = "assets/wallpaper/DesktopWallpaper.mp4";
-        const mobileWallpaper = "assets/wallpaper/MobileWallpaper.mp4";
-        const pcPoster = "assets/wallpaper/DesktopPoster.jpg";
-        const mobilePoster = "assets/wallpaper/MobilePoster.jpg";
-        const desktopQuery = window.matchMedia("(min-width: 768px)");
-        const showRandomWallpaper = () => {
-            const desktop = desktopQuery.matches;
-            const active = desktop ? pcV : mobV;
-            const inactive = desktop ? mobV : pcV;
-            const wallpaper = desktop ? pcWallpaper : mobileWallpaper;
-            if (inactive) {
-                inactive.pause();
-                inactive.removeAttribute("src");
-                inactive.load();
-            }
-            if (!active) return;
-            active.muted = true;
-            active.poster = desktop ? pcPoster : mobilePoster;
-            active.src = wallpaper;
-            active.preload = "auto";
-            active.load();
-            const playback = active.play();
-            if (playback && playback.catch) playback.catch((() => {}));
-        };
-        showRandomWallpaper();
-        if (desktopQuery.addEventListener) desktopQuery.addEventListener("change", showRandomWallpaper); else if (desktopQuery.addListener) desktopQuery.addListener(showRandomWallpaper);
-    },
+    // Static wallpaper is rendered via CSS in app-template.js; no video init needed.
     _initWorker() {
         if (!window.Worker) return;
         try {
