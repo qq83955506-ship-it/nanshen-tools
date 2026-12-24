@@ -192,6 +192,7 @@ GuYiApp.ui = {
         });
     },
     switchUtilityTool(tool) {
+        GuYiApp.ui.exitMobileHome();
         if (![ "whois", "icp", "idn", "qr", "watermark", "base64", "json", "imgzip", "emoji", "codeobf", "jsbeautify", "profit", "title", "contentcheck", "resize", "fullcut", "stack", "traffic", "titlecombo", "restock", "collage", "colorpick", "imgborder", "dedupe", "csvjson", "wordcount", "mortgage", "tax", "bmi", "toolbox" ].includes(tool)) return;
         GuYiApp.ui.exitMobileHome();
         GuYiApp.ui.haptics();
@@ -229,17 +230,15 @@ GuYiApp.ui = {
         GuYiApp.ui.closeSheet();
     },
     switchQQChatSheet() {
+        GuYiApp.ui.exitMobileHome();
         GuYiApp.ui.switchQQChat();
         GuYiApp.ui.closeSheet();
     },
     returnToEditor() {
-        if (GuYiApp.ui.isMobileView()) {
-            GuYiApp.ui.showMobileHome();
-            return;
-        }
-        GuYiApp.ui.switchMode(GuYiApp.state.mode || "js");
+        GuYiApp.ui.showMobileHome();
     },
     switchModeSheet(mode) {
+        GuYiApp.ui.exitMobileHome();
         GuYiApp.ui.switchMode(mode);
         GuYiApp.ui.closeSheet();
     },
@@ -369,7 +368,47 @@ GuYiApp.ui = {
                     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
                 .mobile-home-footer { text-align: center; font-size: 11px; color: rgba(255,255,255,0.3); padding: 22px 0 4px; }
                 .mobile-home-footer a { color: inherit; text-decoration: none; }
-            }`;
+            }
+            @media (min-width: 768px) {
+                body.mobile-home-open #mobileTopBar,
+                body.mobile-home-open #workspaceBody,
+                body.mobile-home-open #qqChatPage,
+                body.mobile-home-open #utilityToolsPage,
+                body.mobile-home-open #floatingNav,
+                body.mobile-home-open #liquidSidebar { display: none !important; }
+                body.mobile-home-open #mobileHomePage {
+                    display: flex; flex-direction: column; align-items: center; position: fixed; inset: 0; z-index: 60;
+                    overflow-y: auto; padding: 44px 24px 48px;
+                }
+                .mobile-home-header, .mobile-home-card, .mobile-home-footer { width: min(1120px, 100%); }
+                .mobile-home-header { display: flex; align-items: center; gap: 14px; padding: 0 4px 24px; }
+                .mobile-home-header img { width: 54px; height: 54px; border-radius: 16px; }
+                .mobile-home-title { font-size: 26px; font-weight: 900; color: #fff; letter-spacing: 0.5px; }
+                .mobile-home-subtitle { font-size: 13px; color: rgba(255,255,255,0.5); margin-top: 3px; }
+                .mobile-home-announce { margin-left: auto; width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0;
+                    display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.8);
+                    background: rgba(255,255,255,0.07); border: 0.5px solid rgba(255,255,255,0.16); font-size: 18px; cursor: pointer; }
+                .mobile-home-card { margin: 0 0 18px; padding: 20px 20px 18px; border-radius: 26px;
+                    background: rgba(255,255,255,0.07); border: 0.5px solid rgba(255,255,255,0.14);
+                    box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 16px 40px -16px rgba(0,0,0,0.4);
+                    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+                .mobile-home-card .mobile-home-group-title { margin: 0 2px 14px; font-size: 15px; font-weight: 800; color: rgba(255,255,255,0.92); display: flex; align-items: center; gap: 8px; letter-spacing: 1px; }
+                .mobile-home-count { font-size: 11px; font-weight: 700; color: #7dd3fc; background: rgba(125,211,252,0.14); padding: 1px 8px; border-radius: 999px; }
+                .mobile-home-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 12px; }
+                .mobile-home-tile { display: flex; flex-direction: column; align-items: center; gap: 9px;
+                    padding: 18px 8px 15px; border-radius: 18px; cursor: pointer; text-align: center;
+                    background: rgba(255,255,255,0.06); border: 0.5px solid rgba(255,255,255,0.09);
+                    transition: transform 0.16s ease, background 0.16s ease; }
+                .mobile-home-tile:hover { transform: translateY(-2px); background: rgba(255,255,255,0.13); }
+                .mobile-home-tile:active { transform: scale(0.97); }
+                .mobile-home-tool-icon { width: 44px; height: 44px; border-radius: 14px; flex-shrink: 0; font-size: 24px;
+                    display: flex; align-items: center; justify-content: center;
+                    background: rgba(255,255,255,0.08); border: 0.5px solid rgba(255,255,255,0.12); }
+                .mobile-home-tile-name { font-size: 13px; font-weight: 600; line-height: 1.35; color: rgba(255,255,255,0.94); }
+                .mobile-home-footer { text-align: center; font-size: 12px; color: rgba(255,255,255,0.35); padding: 10px 0 4px; }
+                .mobile-home-footer a { color: inherit; text-decoration: none; }
+            }
+`;
         document.head.appendChild(style);
         const page = document.createElement("section");
         page.id = "mobileHomePage";
@@ -406,13 +445,9 @@ GuYiApp.ui = {
             sheetBtn.dataset.action = "ui:showMobileHome";
             sheetBtn.title = "全部工具";
         }
-        const desktopQuery = window.matchMedia("(min-width: 768px)");
-        const onBreakpoint = event => { if (event.matches) GuYiApp.ui.exitMobileHome(); };
-        if (desktopQuery.addEventListener) desktopQuery.addEventListener("change", onBreakpoint);
-        else if (desktopQuery.addListener) desktopQuery.addListener(onBreakpoint);
+
     },
     showMobileHome() {
-        if (!GuYiApp.ui.isMobileView()) return;
         GuYiApp.ui.haptics();
         GuYiApp.ui.closeSheet();
         document.body.classList.add("mobile-home-open");
