@@ -38,7 +38,22 @@
         jsbeautify: { title: "JS 美化/反混淆", subtitle: "压缩混淆的 JS 代码格式化展开，本地运行。", icon: "ph-magic-wand", tag: "JS BEAUTIFY" },
         profit: { title: "电商利润/ROI 计算器", subtitle: "输入售价、成本、佣金、运费、退货率与推广花费，实时计算利润与保本指标。", icon: "ph-calculator", tag: "E-COMMERCE ROI" },
         title: { title: "标题字数+违禁词检测", subtitle: "按淘宝口径统计标题字数，并检测广告法常见违禁词。", icon: "ph-text-aa", tag: "TITLE CHECK" },
-        resize: { title: "主图批量改尺寸", subtitle: "多图居中裁剪缩放为 800×800 或 1600×1600，本地 Canvas 处理。", icon: "ph-crop", tag: "IMAGE RESIZE" }
+        resize: { title: "主图批量改尺寸", subtitle: "多图居中裁剪缩放为 800×800 或 1600×1600，本地 Canvas 处理。", icon: "ph-crop", tag: "IMAGE RESIZE" },
+        fullcut: { title: "跨店满减凑单计算器", subtitle: "多档满减门槛与商品价，计算凑满差额与凑单折扣率。", icon: "ph-shopping-cart", tag: "FULL CUT" },
+        stack: { title: "到手价/优惠叠加计算", subtitle: "售价叠加店铺券、平台券、淘金币、红包，计算到手价与让利。", icon: "ph-tag", tag: "STACK PRICE" },
+        traffic: { title: "流量目标反推", subtitle: "目标销售额反推访客、点击与推广预算。", icon: "ph-chart-line", tag: "TRAFFIC" },
+        titlecombo: { title: "关键词标题组合器", subtitle: "核心词/属性词/场景词组合生成标题，标字数与违禁词。", icon: "ph-text-aa", tag: "TITLE COMBO" },
+        restock: { title: "库存补货测算", subtitle: "日均销量与周期测算补货点与建议补货量。", icon: "ph-package", tag: "RESTOCK" },
+        collage: { title: "图片拼图/九宫格切图", subtitle: "多图拼一张或单图切 3x3 九宫格，本地 Canvas。", icon: "ph-squares-four", tag: "COLLAGE" },
+        colorpick: { title: "图片取色+主色提取", subtitle: "点击取色显示 HEX/RGB，自动提取 5 个主色。", icon: "ph-eyedropper", tag: "COLOR PICK" },
+        imgborder: { title: "图片加边框/圆角/阴影", subtitle: "边框、圆角、阴影设置，Canvas 导出 PNG。", icon: "ph-frame-corners", tag: "IMAGE BORDER" },
+        dedupe: { title: "文本去重/排序/批量替换", subtitle: "按行去重、排序、查找替换，显示行数变化。", icon: "ph-list-bullets", tag: "TEXT DEDUPE" },
+        csvjson: { title: "CSV转JSON与JSON转CSV", subtitle: "粘贴文本互转，可复制下载。", icon: "ph-table", tag: "CSV JSON" },
+        wordcount: { title: "字数统计+阅读时长", subtitle: "总字数、汉字数、段落与预计阅读分钟。", icon: "ph-text-t", tag: "WORD COUNT" },
+        mortgage: { title: "房贷计算", subtitle: "等额本息/等额本金，月供与总利息。", icon: "ph-house", tag: "MORTGAGE" },
+        tax: { title: "个税计算", subtitle: "月薪、五险一金、专项扣除，算应纳税额与到手。", icon: "ph-receipt", tag: "TAX" },
+        bmi: { title: "BMI+日期差/倒计时", subtitle: "身高体重 BMI 分级；日期差与倒计时。", icon: "ph-heart", tag: "BMI DATE" },
+        toolbox: { title: "时间戳+密码+颜色转换", subtitle: "秒/毫秒互转；密码生成；HEX/RGB/HSL 互转。", icon: "ph-wrench", tag: "TOOLBOX" }
     };
     const IANA_RDAP_BOOTSTRAP = "https://data.iana.org/rdap/dns.json";
     const ICP_API_BASE = "https://icp.cowmc.net/query/web";
@@ -351,7 +366,7 @@
                 title: `<div class="ut-card"><label class="ut-label" for="titleInput">粘贴宝贝标题</label><textarea id="titleInput" class="ut-input ut-textarea" rows="4" placeholder="输入或粘贴标题..." oninput="GuYiApp.utility.checkTitle()"></textarea><div id="titleStats" class="ut-results" aria-live="polite"></div><div id="titleForbidden" class="ut-results" aria-live="polite"></div><div id="titleHighlight" class="ut-results" aria-live="polite"></div><p class="ut-hint">字符数按淘宝口径：汉字计 1，字母/数字计 0.5；标题建议不超过 60。违禁词命中会在原文中标红并列出。</p></div>`,
                 resize: `<div class="ut-card"><label class="ut-label">选择图片（可多选）</label><input id="resizeFiles" class="ut-input" type="file" accept="image/*" multiple><label class="ut-label" for="resizeSize">目标尺寸</label><select id="resizeSize" class="ut-input"><option value="800">800×800</option><option value="1600">1600×1600</option></select><div class="ut-form-actions"><button class="ut-primary" type="button" data-action="utility:resizeImages"><i class="ph ph-crop"></i>处理并下载</button></div><div id="resizePreview" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:12px"></div><div id="utilityToolResult" class="ut-results" aria-live="polite"></div><p class="ut-hint">居中裁剪缩放，处理全在本地 Canvas；多图时打包为 ZIP 下载，单图直接下载。</p></div>`
 };
-            page.innerHTML = `<div class="ut-shell"><header class="ut-heading"><div class="ut-heading-main"><div class="ut-heading-icon"><i class="ph ${meta.icon}"></i></div><div><div class="ut-kicker">${escapeHTML(meta.tag)}</div><h1>${escapeHTML(meta.title)}</h1><p>${escapeHTML(meta.subtitle)}</p></div></div><button type="button" class="ut-back" data-action="ui:returnToEditor"><i class="ph ph-arrow-left"></i>返回工作台</button></header>${panels[tool]}</div>`;
+            page.innerHTML = `<div class="ut-shell"><header class="ut-heading"><div class="ut-heading-main"><div class="ut-heading-icon"><i class="ph ${meta.icon}"></i></div><div><div class="ut-kicker">${escapeHTML(meta.tag)}</div><h1>${escapeHTML(meta.title)}</h1><p>${escapeHTML(meta.subtitle)}</p></div></div><button type="button" class="ut-back" data-action="ui:returnToEditor"><i class="ph ph-arrow-left"></i>返回工作台</button></header>${panels[tool] || (GuYiApp.utilityPanels && GuYiApp.utilityPanels[tool]) || `<div class=\"ut-card\"><div class=\"ut-message ut-error\"><i class=\"ph ph-warning-circle\"></i><span>工具面板未加载。</span></div></div>`}</div>`;
             if (tool === "emoji") this.renderEmoji();
             if (tool === "whois") this.bindEnter("whoisDomain", (() => this.lookupWhois()));
             if (tool === "icp") this.bindEnter("icpDomain", (() => this.lookupICP()));
@@ -359,6 +374,7 @@
             if (tool === "qr") this.bindEnter("qrContent", (() => this.generateQR()), true);
             if (tool === "profit") this.calcProfit();
             if (tool === "title") this.checkTitle();
+            if (typeof GuYiApp.utilityExtraSetup === "function") GuYiApp.utilityExtraSetup(tool);
         },
         bindEnter(id, callback, multiline) {
             const field = document.getElementById(id);
