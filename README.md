@@ -24,3 +24,5 @@
 每次 CF execute 需用户点允许卡。自定义域名未绑（建议 tools.83955506.xyz，需用户批准 DNS）。
 
 原始镜像备份：~/workspace/tools-site-mirror/
+
+工具站由楠神维护，工具均在浏览器本地运行。
