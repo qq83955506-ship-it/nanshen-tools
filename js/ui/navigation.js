@@ -192,7 +192,7 @@ GuYiApp.ui = {
         });
     },
     switchUtilityTool(tool) {
-        if (![ "whois", "icp", "idn", "qr", "watermark", "base64", "json", "imgzip", "emoji", "codeobf", "jsbeautify" ].includes(tool)) return;
+        if (![ "whois", "icp", "idn", "qr", "watermark", "base64", "json", "imgzip", "emoji", "codeobf", "jsbeautify", "profit", "title", "resize" ].includes(tool)) return;
         GuYiApp.ui.exitMobileHome();
         GuYiApp.ui.haptics();
         GuYiApp.state.activePage = "utility";
@@ -214,7 +214,7 @@ GuYiApp.ui = {
             icp: "ICP",
             idn: "IDN",
             qr: "QR",
-            watermark: "Watermark", base64: "Base64", json: "Json", imgzip: "Imgzip", emoji: "Emoji", codeobf: "Codeobf", jsbeautify: "Jsbeautify"
+            watermark: "Watermark", base64: "Base64", json: "Json", imgzip: "Imgzip", emoji: "Emoji", codeobf: "Codeobf", jsbeautify: "Jsbeautify", profit: "Profit", title: "Title", resize: "Resize"
         }[tool];
         this.setActiveNavigation("sidebar" + suffix, "sheet" + suffix);
         if (utilityPage) utilityPage.scrollTop = 0;
@@ -266,7 +266,10 @@ GuYiApp.ui = {
                 { action: "ui:switchUtilityTool:emoji", icon: "ph-smiley", color: "#fde68a", name: "Emoji 大全", desc: "点击复制表情" },
                 { action: "ui:switchUtilityTool:codeobf", icon: "ph-file-code", color: "#c4b5fd", name: "Python/Shell/PHP 混淆", desc: "代码封装混淆" },
                 { action: "ui:switchUtilityTool:jsbeautify", icon: "ph-magic-wand", color: "#67e8f9", name: "JS 美化反混淆", desc: "压缩代码展开" },
-                { action: "ui:switchUtilityTool:watermark", icon: "ph-stamp", color: "#f9a8d4", name: "图片文字水印", desc: "批量加斜向平铺水印" }
+                { action: "ui:switchUtilityTool:watermark", icon: "ph-stamp", color: "#f9a8d4", name: "图片文字水印", desc: "批量加斜向平铺水印" },
+                { action: "ui:switchUtilityTool:profit", icon: "ph-calculator", color: "#fcd34d", name: "电商利润/ROI 计算器", desc: "利润、利润率、保本ROI" },
+                { action: "ui:switchUtilityTool:title", icon: "ph-text-aa", color: "#fda4af", name: "标题字数+违禁词检测", desc: "淘宝口径字数与违禁词" },
+                { action: "ui:switchUtilityTool:resize", icon: "ph-crop", color: "#86efac", name: "主图批量改尺寸", desc: "居中裁剪缩放下载" }
             ] }
         ];
         const groupHtml = groups.map(group => `
