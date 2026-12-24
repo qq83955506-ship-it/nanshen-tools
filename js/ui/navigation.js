@@ -192,7 +192,7 @@ GuYiApp.ui = {
         });
     },
     switchUtilityTool(tool) {
-        if (![ "whois", "icp", "idn", "qr", "watermark", "base64", "json", "imgzip", "emoji", "codeobf", "jsbeautify", "profit", "title", "resize" ].includes(tool)) return;
+        if (![ "whois", "icp", "idn", "qr", "watermark", "base64", "json", "imgzip", "emoji", "codeobf", "jsbeautify", "profit", "title", "resize", "fullcut", "stack", "traffic", "titlecombo", "restock", "collage", "colorpick", "imgborder", "dedupe", "csvjson", "wordcount", "mortgage", "tax", "bmi", "toolbox" ].includes(tool)) return;
         GuYiApp.ui.exitMobileHome();
         GuYiApp.ui.haptics();
         GuYiApp.state.activePage = "utility";
@@ -214,7 +214,10 @@ GuYiApp.ui = {
             icp: "ICP",
             idn: "IDN",
             qr: "QR",
-            watermark: "Watermark", base64: "Base64", json: "Json", imgzip: "Imgzip", emoji: "Emoji", codeobf: "Codeobf", jsbeautify: "Jsbeautify", profit: "Profit", title: "Title", resize: "Resize"
+            watermark: "Watermark", base64: "Base64", json: "Json", imgzip: "Imgzip", emoji: "Emoji", codeobf: "Codeobf", jsbeautify: "Jsbeautify", profit: "Profit", title: "Title", resize: "Resize",
+            fullcut: "Fullcut", stack: "Stack", traffic: "Traffic", titlecombo: "Titlecombo", restock: "Restock",
+            collage: "Collage", colorpick: "Colorpick", imgborder: "Imgborder", dedupe: "Dedupe", csvjson: "Csvjson",
+            wordcount: "Wordcount", mortgage: "Mortgage", tax: "Tax", bmi: "Bmi", toolbox: "Toolbox"
         }[tool];
         this.setActiveNavigation("sidebar" + suffix, "sheet" + suffix);
         if (utilityPage) utilityPage.scrollTop = 0;
